@@ -1,0 +1,26 @@
+level, Sigma, Pi, joint per side
+1 1 1 1
+2 3 1 3
+3 3 5 7
+4 13 6 17
+5 15 28 41
+6 69 33 99
+7 81 153 239
+8 375 180 577
+9 441 834 1393
+- 1 1 57
+E 1 1 55
+A 1 1 55
+EA 3 6 133
+AE 3 6 133
+EAE 7 20 142
+AEA 7 20 142
+EAEA 17 80 80
+AEAE 17 80 80
+Joint tests: 3249 reachable: 877
+Unrestricted words of length at most eight: 87381
+Reduced words through level seven: 528
+Ordered comparisons, direct table vs cuts: 278784 [(0, 225347), (1, 5274), (2, 48163)]
+Composition of positive and all-power entries checked.
+List block schedules checked: 191
+Array encodings: 446631

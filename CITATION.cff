@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Please cite this preprint."
+type: generic
+title: "Deciding reducibility of quantifier patterns with realizability"
+authors:
+  - family-names: Nie
+    given-names: Zirun
+version: "1.0"
+date-released: "2026-12-14"
+url: "https://ghoulrabbit.github.io/quantifier-pattern-decision/"
+repository-code: "https://github.com/GhoulRabbit/quantifier-pattern-decision"

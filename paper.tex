@@ -1,0 +1,941 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[hmargin=25mm,vmargin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,fontspec,unicode-math}
+\usepackage{microtype,booktabs,needspace}
+\usepackage[hidelinks,unicode]{hyperref}
+\setmainfont{Times New Roman}
+\setmathfont{texgyretermes-math.otf}
+\setlength{\parskip}{6bp}
+\setlength{\parindent}{1.15em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=3500
+\AtBeginDocument{\fontsize{12bp}{19bp}\selectfont}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\pat}[1]{\mathsf{#1}}
+\newcommand{\IFE}{\pat{IFE}}
+\newcommand{\IIp}{\pat{II}}
+\newcommand{\nat}{\mathbb N}
+\newcommand{\lem}{\leq_m}
+\newcommand{\nlem}{\not\leq_m}
+\newcommand{\lec}{\leq_c}
+\newcommand{\nlec}{\not\leq_c}
+\newcommand{\eqm}{\equiv_m}
+\newcommand{\eqd}{\equiv_{dm}}
+\newcommand{\sig}[1]{\Sigma^0_{#1}}
+\newcommand{\pih}[1]{\Pi^0_{#1}}
+\newcommand{\PC}{\mathcal C}
+\newcommand{\PS}{\mathcal S}
+\newcommand{\AP}{\mathcal A}
+\newcommand{\Dg}{\mathcal D}
+\newcommand{\om}{\omega}
+\newcommand{\bd}{\partial}
+\newcommand{\yes}{\mathsf{T}}
+\newcommand{\no}{\mathsf{F}}
+\newcommand{\dual}{^{\mathrm d}}
+\newcommand{\restr}{\upharpoonright}
+\newcommand{\down}[1]{\mathord{\downarrow} #1}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\Baire}{\nat^{\nat}}
+\newcommand{\leaf}{\star}
+\newcommand{\Sc}{\operatorname{sc}}
+\newcommand{\Pas}{\operatorname{pos}}
+\newcommand{\All}{\operatorname{all}}
+\newcommand{\Bi}{\operatorname{both}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Dred}{\preccurlyeq}
+\newcommand{\App}{\mathcal W}
+\newcommand{\cut}{\rho}
+\newcommand{\tsc}{\tau}
+\newcommand{\kfa}{\kappa}
+\hypersetup{pdftitle={Deciding reducibility of quantifier patterns with realizability},pdfauthor={Zirun Nie}}
+\begin{document}
+\begin{center}
+{\fontsize{19bp}{23bp}\selectfont\bfseries Deciding reducibility of quantifier patterns\\with realizability\par}
+\vspace{5pt}{\large Zirun Nie\par}
+Qiuzhen College, Tsinghua University\par
+14 December 2026 \quad Version 1.0
+\end{center}
+\noindent\textbf{Abstract.}
+We give a polynomial-time algorithm for comparing quantifier patterns under many-one reducibility with realizability. It applies to arbitrary finite strings of ordinary and infinitary number quantifiers. The order is unchanged if continuous maps replace computable ones, or if a fixed finite power replaces the target. The algorithm also decides whether one use of the target suffices for arbitrarily many independent source instances. To prove necessity we label the leaves of an answer by the source data that every way of reaching that leaf must use. Mixing subanswers on distinct branches then recovers a reduction one quantifier lower. A separate category argument handles the case of infinitely many rows with a cofinite tail of open tests. We obtain normal forms for both many-one and di-many-one equivalence. At the fourth level the positive counts are thirteen and six, and the di-count is seventeen on each side.
+
+\section{Information carried by a witness}
+
+Suppose that infinitely many rows of a table are good. What can be recovered from an arbitrary infinite list of good rows? If the task is to answer a sequence of questions, a useful trick is to let row $n$ answer the first $n+1$ questions. Then even a very sparse list answers every question. This trick requires that one row can hold arbitrarily many answers. When a row is itself an infinite list one might try to put several lists side by side. The recipient may see entries from just one of them.\par
+For a concrete instance, nest the instruction to supply an infinite list three times, with a closed test at the bottom. How many independent instances of this problem can be encoded in five nested lists with the same bottom test? The answer is exactly three. With six levels of lists there is no finite bound.
+
+This difficulty occurs inside a single arithmetical formula. The quantifier “infinitely many” can be expanded as “above every bound there exists.” At the level of truth this costs nothing. At the level of witnesses, the expanded form can carry information that no infinite list with the prescribed inner tests can carry. We show how to decide this issue at any depth. An extra bit of information in the recursion records whether arbitrarily many independent inputs can be handled together.
+
+\subsection{Patterns and reductions}
+
+Write
+\[
+  \pat E=\exists,\qquad \pat A=\forall,\qquad
+  \pat F=\forall^\infty,\qquad \pat I=\exists^\infty .
+\]
+All variables range over $\nat=\{0,1,\ldots\}$. The last two quantifiers mean “for all but finitely many” and “for infinitely many.” A word $P$ of length $d$ represents the problem with truth condition $P\vec n\, [x(\vec n)=1]$, where $x$ is a bit table on $\nat^d$. The empty word $\epsilon$ tests a single bit. Each outer quantifier acts on a sequence of instances of the remaining word. We call positive witnesses answers and use the conventions of \cite[Definitions 2.10, 2.13 and 2.19--2.20]{kh}.
+\begin{itemize}
+\item $\pat E$ chooses a row and gives an answer there. $\pat A$ answers every row.
+\item $\pat F$ gives a cutoff $b$ and answers every row numbered at least $b$.
+\item $\pat I$ lists strictly increasing row numbers, giving an answer at each.
+\end{itemize}
+At the bottom one only checks the bit. We can equally use arbitrary listings of infinite sets. Successive record highs give an increasing list, and an increasing list gives a cofinal choice above each requested lower bound. Irrelevant parts of witnesses can be filled with zeros, and the input is always available. Any bounded matrix can be tabulated in place of $x$, uniformly for the matrix and its negation. This is the complete problem of \cite[Propositions 2.15 and 2.21]{kh}.
+
+In $P\lem Q$ a computable instance map preserves truth in both directions. There are also computable forward and backward translations of answers, with access to the original instance in both cases. They need be defined only on the relevant valid data. We use $P\lec Q$ for continuous maps with the same requirements. Thus a finite piece of an output at a valid input is fixed by finitely many queries, on the domain of the translation. A di-reduction additionally translates answers both ways for the negations, with the \emph{same} instance map. The dual word $P\dual$ exchanges $\pat E,\pat A$ and $\pat F,\pat I$, respectively, and acts on the complemented table. We use $\eqm,\eqd$ for the two computable equivalences.
+
+Levels can be read by expanding $\pat F$ to $\pat{EA}$ and $\pat I$ to $\pat{AE}$, then contracting repeated ordinary letters. A word reducing this way to an alternating string of length $d$ beginning with $\pat E$ or $\pat A$ has level $\sig d$ or $\pih d$, respectively. This expansion computes the classical level. As a transformation of problems it gives only the forward reduction in general.
+
+
+A product $P^n$ takes $n$ independent instances, is true when all of them are true and requires an answer to each. The power is always finite and positive unless otherwise stated.
+
+\begin{theorem}\label{th:main}
+There is a polynomial-time function $\Sc(P,Q)$ with values $0,1,2$ having the following properties.
+\begin{enumerate}
+\item $\Sc(P,Q)>0$ if and only if $P\lem Q$, equivalently if $P\lec Q^d$ for some $d$.
+\item $\Sc(P,Q)=2$ if and only if $P^n\lem Q$ uniformly in $n$, equivalently if $P^n\lec Q^d$ for unbounded $n$ and one fixed $d$.
+\end{enumerate}
+\end{theorem}
+
+Here and below the uniform reductions are given by explicit constructions. Even the continuous reductions in the last assertion may be chosen separately for different $n$. Thus value one means that a single instance fits but the number that fit in a fixed finite target is bounded.
+
+\begin{theorem}\label{th:count}
+Both many-one and di-many-one equivalence of patterns have unique normal forms, the same for computable and continuous equivalence. The numbers of classes begin as follows, with a single bit at level zero.
+\begin{center}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+Level $n$&1&2&3&4&5&6&7&8&9\\ \midrule
+Many-one, $\sig n$&1&3&3&13&15&69&81&375&441\\
+Many-one, $\pih n$&1&1&5&6&28&33&153&180&834\\
+Di-many-one, either side&1&3&7&17&41&99&239&577&1393\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular the di-counts satisfy $D_n=2D_{n-1}+D_{n-2}$ for $n\ge3$.
+\end{theorem}
+
+Theorems~\ref{th:main} and \ref{th:count} answer Problems~3.2 and 3.1, respectively, of the Tianyuan list \cite[p.~7]{ty}. Kihara introduced the second-level classification \cite{km} and obtained the third-level one \cite[Theorem 4.1]{kh}. Questions~1 and 2 in \cite[Section 5]{kh} ask respectively for the fourth level and for the general algorithm. His publication list records work on that level in preparation with Glowacki and Takayanagi \cite{prep}. We have not seen their manuscript. We extend Kihara's unboundedness argument to a finite family of lists. The normal form in Theorem~\ref{th:count} decides di-\emph{equivalence}. We do not assume that two separate reductions of opposite polarities can use the same instance map.
+
+The next two sections give the algorithm and its positive constructions. Sections~\ref{sec:shapes}--\ref{sec:powers} prove the lower bounds for abstract trees of answers. In these trees the only data at a leaf are the names of other leaves. Sections~\ref{sec:sparse}--\ref{sec:necessary} justify this loss of information for genuine reductions. Section~\ref{sec:tower} determines a sharp threshold for nested lists. The last section derives the normal forms and counts.
+
+\section{The comparison table}\label{sec:rules}
+
+\subsection{Four contractions}
+
+All reductions may be prefixed by the same word, by applying the maps row by row. A variable may be inserted in a target and ignored. Repeating every row infinitely often gives
+\[
+        \pat A P\lem\pat F P,\qquad
+        \pat E P\lem\pat I P
+\]
+even for di-reductions, since a tail includes a copy of each row and a single chosen row supplies infinitely many copies. Complementation exchanges the two constructions. Expansion of $\pat F$ and $\pat I$ is also a di-reduction, by coding the tail after $b$ as $b+t$.
+
+Consequently the contractions
+\begin{equation}\label{eq:rules}
+ \pat{EE}\to\pat E,\quad \pat{AA}\to\pat A,\quad
+ \pat{EF}\to\pat{EA},\quad \pat{AI}\to\pat{AE}
+\end{equation}
+are di-equivalences in arbitrary contexts. For the last two, expand and pair in one direction, and repeat rows in the other. Each rule decreases length or decreases the number of infinitary letters at fixed length. An irreducible word has at most one ordinary letter occupying each position of its expanded alternating string, and at most one infinitary letter crossing each change of letter. Its length at a positive level $d$ is at most $2d-1$.
+
+
+We call this operation contraction. It gives a well-defined word. The only overlapping left sides are $\pat{EEE},\pat{EEF},\pat{AAA},\pat{AAI}$, and both choices of first step give a common reduct in each case. Disjoint steps commute. Induction on the decreasing pair (length, number of infinitary letters) gives uniqueness.
+
+\subsection{Terminal simplifications}
+
+For positive comparisons only, after contracting apply the following rules \emph{at the right end}, contracting again until none applies:
+\begin{equation}\label{eq:tail}
+       \pat{AE}\to\pat I,\qquad \pat{IE}\to\pat I,\qquad
+       \pat{IF}\to\pat{IA}.
+\end{equation}
+Call the result a reduced word. These instructions are deterministic and terminate. We reserve “normal form” for the further simplification in Section~\ref{sec:normal}.
+
+Indeed $\pat{AE}$ and $\pat I$ are uniform $G_\delta$ tests with answers obtainable by search when true. For $\pat{AE}\lem\pat I$, record a one whenever the length of the verified initial segment of the open tests increases, inspecting at most $s$ tests through stage $s$. For $\pat{IE}$ use insertion and expansion. To pass from $\pat{IF}$ to $\pat{IA}$, replace a row by the pairs consisting of its index and a proposed \emph{least} cutoff. The test requires that all bits from the cutoff on are one and, for a positive cutoff, that the preceding bit is zero. This is closed. From a valid cutoff one can find the least by a finite inspection. At most one pair works per row, so infinitely many passing pairs give infinitely many rows. Conversely $\pat A\lem\pat F$ by testing a growing initial segment, using cutoff zero in the forward direction.
+
+We abbreviate five terminal problems by
+\[
+ C=\pat A,\qquad G=\pat I,\qquad U=\pat F,\qquad
+ V=\pat{FE},\qquad H=\pat{IFE}.
+\]
+The basic words are $\epsilon,\pat E,C,G,U,V$. The order on levels is inclusion of the corresponding Borel classes, with the clopen level at the bottom. Thus a level dominates another if it has greater length or the same expanded alternating word.
+
+\subsection{One step}
+
+Reduce the two words $x,y$. If the level of $y$ does not dominate that of $x$, return zero. Otherwise return two for a basic $x$, and zero for a basic $y$ with $x$ nonbasic. For the remaining cases write $x=ap,\ y=bq$ with $a,b$ single letters, and put
+\[
+ s(w)=\Sc(w,q),\qquad
+ L(w)=2\,{\bf1}_{s(w)>0},\qquad M(w)=2\,{\bf1}_{s(w)=2}.
+\]
+Reduce each new argument before comparing. The table gives $\Sc(x,y)$.
+\begin{equation}\label{eq:alg}
+\begin{array}{c|cccc}
+     & b=\pat A & b=\pat F & b=\pat E & b=\pat I\\ \hline
+ a=\pat A & L(p)&L(p)&s(x)&M(p)\\
+ a=\pat F & L(x)&L(p)&L(\pat A p)&L(\pat A p)\\
+ a=\pat E & L(x)&L(x)&s(p)&s(p)\\
+ a=\pat I & L(\pat E p)&L(\pat E p)&s(x)&J(p)
+\end{array}
+\end{equation}
+Here $J(p)=2$ if $s(\pat E p)=2$, and $J(p)={\bf1}_{s(p)>0}$ otherwise. There are two exceptions in the upper right corner:
+\begin{equation}\label{eq:exceptions}
+       \Sc(\pat A U,\pat I q)=L(C),\qquad
+       \Sc(\pat A V,\pat I q)=L(G).
+\end{equation}
+They apply after the preliminary tests. Each call shortens the target.
+
+For example, compare $\pat{IFE}$ with $\pat{II}$. In the lower right corner $s(V)=0$ by level, and $\pat E V$ reduces syntactically to $\pat{EI}$, which also has level too high for the remaining $\pat I$. The answer is zero. Changing the first $\pat I$ in the source to $\pat A$ gives value two by \eqref{eq:exceptions}. In Section~\ref{sec:positive} we explain the encoding responsible for this change.
+
+\needspace{5\baselineskip}
+\begin{proposition}\label{pr:time}
+The table can be evaluated in polynomial time.
+\end{proposition}
+\begin{proof}
+Store values already computed. If the initial reduced lengths are $n,m$, the second word ranges over at most $m+1$ suffixes. Every first word has length at most $n$. A transition either takes one of a fixed set of basic words, keeps the word, takes a suffix or prefixes one ordinary letter to a proper suffix and reduces. Apart from the terminal rules, every resulting word is an alternating ordinary prefix followed by an unchanged suffix of the initial word. Indeed a contraction at their junction either shortens the prefix, absorbs an ordinary letter or changes the next infinitary letter into an ordinary one, advancing the junction. If a new terminal rule is reached in this process, the changed junction has reached the end or the penultimate position. From then on the word consists of an alternating ordinary prefix and at most two final letters. This description is preserved on further transitions. There are $O((n+1)^2)$ such words, since the first letter and the length determine an alternating prefix. Reduction and the level test both take polynomial time, even by repeated scans.
+\end{proof}
+
+
+\subsection{Classical truth sets}\label{sec:borel}
+
+The first rejection in the algorithm uses only truth. Every word of level $\sig d$ or $\pih d$ is complete for that Borel class on Baire space under continuous inverse images. For clarity, each $\sig r$ set, $r\ge1$, splits into disjoint countably many $\pih{r-1}$ sets, with level zero interpreted as clopen. At level one take disjoint cylinders. For higher $r$, in a countable union of $\pih{r-1}$ tests, specify the first successful test. Split the failure of each earlier test disjointly by induction and include the finitely many resulting indices in the code. Each new test is $\pih{r-1}$.
+
+Ordinary quantification now gives the usual induction on words, including repeated levels. Applying $\pat F$ to a $\pih r$ test realizes any union of such tests by taking the cumulative finite disjunctions. For $\pat F$ applied to a $\sig r$ test, write the desired $\sig{r+2}$ condition as $\exists i\,B_i$ with $B_i$ of class $\pih{r+1}$. For each $n$ split the event that all $B_i$ for $i\le n$ fail into disjoint $\pih r$ tests. Put their complements, over all $n$ and piece numbers, in one sequence. For each $n$ there is exactly one failure if the first $n+1$ events all fail and none otherwise. Eventual success has the required meaning. The empty suffix uses the same argument with $r=0$. Complementation handles $\pat I$. This proves the claim, using independent subtables for the countably many continuous maps. We use strictness of the finite Borel hierarchy \cite[Sections 22--23]{ke}.
+
+In particular a continuous reduction to $Q^d$ requires that the level of $Q$ dominate that of the source. The target class is closed under finite intersections.
+
+\section{Encoding several answers in one}\label{sec:positive}
+
+\subsection{The general constructions}
+
+Every word beginning with $\pat A$ or $\pat F$ accepts all finite powers of itself uniformly. Interleave the inputs in blocks of size $n$. For $\pat F$ move beyond the largest of the given cutoffs, and in reverse start all rows beyond the block containing the answer cutoff. We call a word with this property \emph{parallelizable}, always referring to uniform finite powers here. If $x\lem y$ and either word is parallelizable then $x^n\lem y$ uniformly.
+
+For the first two columns of \eqref{eq:alg}, use insertion, repetition, lifting a reduction through a common letter, and
+$\pat I p\lem\pat{AE}p$. Parallelizability of the target accounts for the factor two. For the third and fourth columns, $\pat F p\lem\pat{EA}p$ gives both entries in the second row. If $p^n\lem q$ uniformly, then $(\pat E p)^n\lem\pat E q$ uniformly. Choose a tuple of branches in one existential step and ask the joint question on their $n$ subinstances. The construction preserves truth of the conjunction even when no tuple works. Repeating branches gives the same result with target $\pat I q$. The entries $s(x)$ use insertion.
+
+The move from $\pat A p$ to $\pat I q$ uses the initial-segment construction. At position $r$ ask the joint $q$ question for the first $r+1$ rows of $p$. From a list of arbitrarily large successful positions recover the separate answers, using the associated backward translations. If some row fails only finitely many positions can succeed. This proves the $M(p)$ entry, and applying it to $\pat E p$ gives the value two in $J(p)$. For a single copy in $J(p)$ use the row reduction itself.
+
+\subsection{Predicting a last failure}
+
+It remains to justify $\pat A U\lem\pat I C$ and $\pat A V\lem\pat I G$. The first follows by encoding a least cutoff as in Section~\ref{sec:rules}, after combining each initial block of rows into a single cutoff problem by interleaving. For $V$ a proposed last failure is an open test that has not yet passed. It might pass much later. A least cutoff is therefore difficult to supply even with a generous correct cutoff in hand.
+
+A way around this is to commit to more than one prediction. A late refutation of any one of them must then certify cutoffs for a larger block, whose size depends on the proposals themselves.
+
+\begin{theorem}\label{th:gate}
+$\pat{AFE}\lem\IIp$.
+\end{theorem}
+\begin{proof}
+Let $W(i,t)$ denote the open assertion that cell $t$ of row $i$ eventually lights up. A source answer gives $g$ with
+\[
+                       t\ge g(i)\ \Longrightarrow\ W(i,t).
+\]
+We need infinitely many valid codes, each tested by a $G_\delta$ condition. Fix a one-to-one computable coding of all nonempty finite strings of natural numbers. For a string $b=(b_0,\ldots,b_{\ell-1})$ put
+\[
+                       B=\max(\ell,b_0,\ldots,b_{\ell-1}).
+\]
+A code is valid when both requirements below hold.
+\begin{enumerate}
+\item For $i<\ell$ and $t\ge b_i$, the cell $(i,t)$ lights up.
+\item For every $i<\ell$ with $b_i>0$, if $(i,b_i-1)$ is lit by stage $s$, then
+\[
+                         (\forall j<B)(\forall t\ge s)\ W(j,t).
+\]
+This implication is required at every stage $s$.
+\end{enumerate}
+In the second requirement the antecedent for fixed $s$ is decidable from finitely many bits. The two requirements together form a uniform countable intersection of open tests, hence one $\pat I$ predicate as in Section~\ref{sec:rules}.
+
+Given $g$ and a desired length $\ell\ge1$, compute
+\[
+       M=\max(\ell,g(0),\ldots,g(\ell-1)),\qquad
+       T=\max_{j<M}g(j).
+\]
+Inspect the cells $t<g(i)$ of row $i<\ell$ through stage $T$. Set $b_i$ to one past the last cell still dark in this finite interval, or zero if none remain. The first requirement holds. Any antecedent in the second forces $s>T$, and $B\le M$, so the second holds too. Different lengths give distinct valid codes.
+
+Conversely let an arbitrary infinite subset of the valid codes be given by a listing. To answer row $j$, search in parallel for a code of length greater than $j$, or a code with $B>j$ and an observed antecedent in the second requirement. In the first case return $b_j$, in the second the observed stage $s$. If the first search fails, there are only finitely many possible lengths. For each length at most one valid string never triggers the second requirement, since every nonzero entry would have to mark the actual last dark cell plus one. Also only finitely many strings have $B\le j$. Thus the second search succeeds. This procedure constructs all cutoffs from any infinite answer, including on a putatively false instance, proving truth preservation as well.
+\end{proof}
+
+
+\subsection{The basic words}
+
+\begin{lemma}\label{lm:basic}
+Each basic word reduces uniformly in all finite powers to any word of dominating level.
+\end{lemma}
+\begin{proof}
+Each basic word is parallelizable. For $\pat E$ search for a tuple, and for $G$ use its presentation as a sequence of open tests. For a single copy it suffices to consider the shortest suffix of the target of dominating level. A bit can be repeated everywhere.
+
+For $\pat E$ the shortest such suffix is $\pat E,U$ or $G$, and for $C$ it is $C,U,G$ or $V$ in reduced words. Eventual success and success at every stage can both be tested by requiring that all sufficiently late finite checks pass. Both can also be tested by infinitely many successful checks. Use insertion for $U\lem V$.
+
+For $G$, use $\pat{AE}$, together with repetition and insertion. In detail, a shortest suffix is $G$, or it begins with $\pat A,\pat F$ or $\pat I$ over a word admitting $\pat E$. In the $\pat I$ case with nonempty suffix it suffices to insert that suffix after $G$.
+
+For $U$ the shortest suffix has form $\pat E Z$ with $C\lem Z$, $\pat F Z$ or $\pat I Z$ with $C\lem Z$ in the last case. Use $U\lem\pat E C$, insertion or $\pat A U\lem\pat I C$, respectively. For $V$ the corresponding forms are $\pat E Z$ with $G\lem Z$, $\pat F Z$ with $\pat E\lem Z$, and $\pat I Z$ with $G\lem Z$. Use $V\lem\pat E G$ by expansion or Theorem~\ref{th:gate}. These lists follow by expanding the first letter and checking the two possible signs of the remaining level. In particular, an initial $\pat A$ cannot first raise a level to dominate $\sig2$ or $\sig3$.
+\end{proof}
+
+We have proved the positive assertions of Theorem~\ref{th:main}. The task is now to rule out all other reductions, including those that might use the input to reorganize a witness in a way that the comparison table misses.
+
+\section{Trees of answers}\label{sec:shapes}
+
+At one fixed true input the forward translation may reach the same target row in many ways. To get a lower bound, we keep the source data that all of those ways have in common. What makes this informative is that the decoder must handle answers assembled from different forward translations. We first isolate the argument on trees, independently of the predicates at the leaves.
+
+\subsection{Labels}
+
+A \emph{shape} is a word with a formal leaf $\leaf$ at its end. Usually we omit $\leaf$, so the empty shape is one leaf. At each letter put countably many children indexed by $\nat$, with the remaining shape under each. An answer to the full tree uses one child at $\pat E$, every child at $\pat A$, a specified tail at $\pat F$, and an increasing infinite sequence at $\pat I$. It includes answers under all the children used. Its support is the set of leaves it visits. The support is never empty. In a product keep the leaves of different copies distinct. A pruning allows a specified set of leaves and admits exactly the answers supported there. We use the topology generated by finite answer data, keeping ancestors and completing prescribed lists to finite initial segments. These spaces have countable clopen bases.
+
+A \emph{diagram} from $X$ to $Y$ consists of a pruning of $Y$, a set $\lambda(e)$ of source leaves at every allowed target leaf, and continuous maps $f,g$ between the answers of the full source and the pruned target, in the two directions. We require
+\begin{equation}\label{eq:label}
+ \lambda[\supp f(u)]\subseteq\supp u,\qquad
+ \supp g(v)\subseteq\lambda[\supp v],
+ \quad
+ \lambda[B]=\bigcup_{e\in B}\lambda(e).
+\end{equation}
+We use either arbitrary labels or finite labels, with empty labels allowed in both cases. Write $X\Dred Y$ for existence of a diagram, indicating the label convention when needed. The same definition works with a prescribed family of source answers.
+
+For instance $\pat A\leaf\Dred\leaf$ with arbitrary labels. Give the only target leaf all the source leaves. With finite labels this fails, even with finitely many target leaves available in a product. In contrast $\pat A\leaf\Dred\pat I\leaf$ with finite labels. Give index $k$ the first $k+1$ source leaves.
+
+Diagrams compose. If the intermediate tree is pruned by the first diagram, disallow in the last tree every leaf with a label meeting the forbidden set. The forward composition survives, and the second decoder now lands in the intermediate pruning. Take unions to compose labels. Finiteness is preserved when required. By the same argument a source pruning can be imposed by pruning the target. Products and lifting through a common letter also preserve diagrams.
+
+The contractions \eqref{eq:rules} give diagrams both ways. Insertion, repetition, pairing and expansion just reindex or duplicate leaves, with singleton labels. For example, expanding $\pat I$ selects a row at least $n$ in response to each $n$ and assigns that row's original leaves to the copy. For invalid pairs one can instead index the rows by $n+t$ from the outset. With arbitrary labels we also erase a final $\pat A$, by the example above. We use these simplifications for shapes, with \emph{none} of \eqref{eq:tail}. Denote the resulting shape by $[w]$. In the arbitrary convention contract first and then erase a final $\pat A$ if present. This is compatible with prefixing. In particular $[\pat A\pat A]=[\pat A]=\leaf$ in that convention.
+
+\subsection{The comparison for shapes}
+
+Use the table \eqref{eq:alg} with values denoted by $\kfa(X,Y)$, simplifying shapes after each step. Omit all the preliminary tests and both exceptions \eqref{eq:exceptions}. Instead use the following initial values, in order:
+\begin{enumerate}
+\item For $X=\leaf$ return two. For any other $X$ and $Y=\leaf$ return zero.
+\item In the finite convention, for $X=\pat A\leaf$ return two if $Y$ contains $\pat A,\pat F$ or $\pat I$, and zero otherwise.
+\end{enumerate}
+All notation $s,L,M,J$ in a shape comparison refers to $\kfa$ in the chosen convention.
+
+\begin{theorem}\label{th:shape}
+For either convention, $\kfa(X,Y)>0$ if and only if $X\Dred Y$, equivalently if $X\Dred Y^d$ for some $d$. Moreover $\kfa(X,Y)=2$ if and only if $X^n\Dred Y$ for every $n$, equivalently if $X^n\Dred Y^d$ for unbounded $n$ and fixed $d$.
+\end{theorem}
+
+The positive constructions of Section~\ref{sec:positive} apply unchanged. For a joint question at index $k$, use the labels from the finite joint diagram on that block of source coordinates. For finitely many bare leaves one may put them all on each target leaf. In the special finite case use the first $k+1$ leaves as above, or the individual leaves for $\pat A$ and their repetitions for $\pat F$, and insert the other letters. None of these constructions asks which other leaves are allowed.
+
+We prove necessity by induction on the length of the target, always proving the two assertions together. For a nonempty reduced source with an $\pat E,\pat F$ or $\pat I$, no leaf occurs in every answer. One can avoid its branch or skip its row. A fixed tuple of bare target leaves would have to have empty labels, contradicting the decoder. The remaining case is the special finite one, where finitely many leaves do not cover an infinite set. This also deals with a target consisting of a single $\pat E$ followed by a bare leaf in that special case.
+
+\subsection{Two ways of fixing a finite computation}
+
+We record two operations used repeatedly below. Both allow a finite part of the translation to be kept while the remaining data vary freely.
+
+\begin{lemma}[Copies]\label{lm:copies}
+Suppose $X$ begins with $\pat A$ or $\pat I$, or is a single leaf. Given a finite piece of a full answer, every answer of $X$ can be inserted continuously into the prescribed neighborhood. There are labels on the old leaves in terms of the new ones, each empty or a singleton, and a continuous projection of \emph{any} old answer back to $X$, satisfying \eqref{eq:label} for the insertion and projection.
+\end{lemma}
+\begin{proof}
+Leave a sufficiently long initial block as it was and shift the new tree past the block. At $\pat I$ keep the prescribed initial part of the list and append the shifted list. Discard all initial rows from any answer when projecting. Give the old block empty labels. A single leaf requires no change.
+\end{proof}
+
+For actual problems beginning with $\pat A$ or $\pat I$ we use the corresponding copy at the all-true table. Leave the block all true and shift the new instance. The same shift can protect finitely many finite computations on different original answers. It preserves truth both ways and projects arbitrary answers. Use a block covering the finitely many table entries as well as all rows mentioned in the answer prescriptions.
+
+\begin{lemma}[Finite prescriptions]\label{lm:cone}
+A nonempty family of answers to a pruned shape $Y$ specified by a finite answer prescription admits a diagram into $Y^r$ for some finite $r$. For actual problems the problem of satisfying a fixed finite prescription in $Y$ reduces to $Y^r$, with truth meaning that an answer extending the prescription exists.
+\end{lemma}
+\begin{proof}
+For an empty prescription use the identity. Otherwise close the prescription under ancestors, so that every mentioned choice or cutoff is specified. At $\pat E$ use the selected child, with its own finite requirements. At $\pat A$ and at a fixed cutoff in $\pat F$, separate the finitely many children with requirements. The rest form a countable product of the child problem after reindexing, which goes into $Y$ by repetition in the cutoff case. At $\pat I$ separate the specified finite initial list, retaining one $\pat I$ problem on the remaining tail above the last index. Apply induction to each separated child and insert the missing letter to put each factor into $Y$. These operations preserve exactly the stated truth conditions. For shapes use the same reindexings and inherited prunings. In particular any decoder into the prescribed family respects the finite data even on answers assembled from different branches.
+\end{proof}
+
+When we extract finitely many pieces of shape $Y$ with finite prescriptions, we may therefore regard them as a finite power of $Y$. We may also extract no pieces. In this case the decoded support would have to be empty, which is impossible.
+
+\section{What survives a change of answer}\label{sec:extract}
+
+We now prove all entries of Theorem~\ref{th:shape} other than those involving an infinite list in the target and a source beginning with $\pat A,\pat E$ or $\pat I$. The target may be repeated a fixed $d$ times. In all cases where the table returns two as soon as it returns a positive value, it suffices to extract a comparison for a single source copy.
+
+\subsection{A fixed choice and a movable choice}
+
+Consider first a target $(\pat E Y)^d$. For a source $(\pat E X)^n$ restrict each source copy to a fixed branch. The remaining shape $X$ starts with $\pat A$ or $\pat I$ or is bare, by contraction. Fix the $d$ target branch choices at one answer. By continuity and Lemma~\ref{lm:copies} we can vary the $n$ copies of $X$ inside the neighborhood preserving those choices. Prune away target leaves with labels outside the selected source branches. Every decoded answer must then use those branches. Removing the fixed choices leaves
+\[
+                           X^n\Dred Y^d .
+\]
+The same reasoning without choosing source branches gives $X^n\Dred Y^d$ when the original source is $X^n$ and $X$ starts with $\pat A$ or $\pat I$. This proves the corresponding entries, including the assertions for unbounded $n$.
+
+Now suppose $\pat E X$ maps into a finite power of a target beginning with $\pat A$ or $\pat F$. Start with answers on two distinct branches $0,1$ and their images. In each target combine the images through all initial $\pat A,\pat F$ letters. At $\pat A$ combine row by row. At $\pat F$ take the larger cutoff and combine on the common tail. At the first remaining letter $\pat E$ or $\pat I$, if any, use the first image. This yields a permissible answer. Let $i$ be the branch returned by the decoder. Only $0,1$ are possible by \eqref{eq:label}.
+
+Keep the finite data fixing that decision. At each reached $\pat E$ retain the selected child. At each reached $\pat I$ retain the finitely many children of the list prefix needed for the computation. If only the selected index is read, still retain the child. Complete every other requirement from the image of branch $1-i$, subject to the common cutoffs just chosen. At a retained list continue with that image above the last retained index. The initial $\pat A,\pat F$ part can be kept throughout, since it lies on the common tails. All contributions to the decoded branch $i$ must come from the retained children. In particular the first remaining letter must exist.
+
+Write $Z$ for the shape below that letter. Vary branch $i$ by Lemma~\ref{lm:copies}, keeping the finite choices, cutoffs along the retained paths and the finite prescriptions inside the retained children fixed. This uses only finitely many forward queries. If a retained child came from the other image, keep it constant. Give its leaves the original labels restricted to branch $i$ and projected by the copy. The forward inclusion in \eqref{eq:label} holds also for the constant pieces, whose restricted labels on the chosen answer are empty. Conversely any allowed answers to these pieces respecting the prescriptions can be completed as above. The decoder still gives branch $i$, and projection gives the required answer to $X$. Lemma~\ref{lm:cone} yields $X\Dred Z^r$ for some $r$. By induction $X\Dred Z$. Lift through $\pat E$, repeat if the letter was $\pat I$, and insert the remaining initial letters \emph{except the very first}. We obtain $\pat E X\Dred Y$ for a target $\pat A Y$ or $\pat F Y$, as required. This argument also allows several consecutive initial $\pat A$'s.
+
+\subsection{Cutoffs and finite intervals}
+
+We give the argument in a form that can be applied inside an infinite list. Suppose that we must decode a copy of $\pat F X$. Take a starting answer with cutoff zero and let the decoded cutoff be $b$. Fix the finite computation giving $b$. At every position of the target there is a starting answer from the encoder. For any sufficiently large $t$ we also have an alternative answer from a source with cutoff greater than $t$. Its labels contain nothing in source row $t$. The starting computation used in any fixed finite set of positions is unchanged on varying all source rows above a sufficiently large bound.
+
+First take a target $(\pat F Y)^d$, allowing an additional initial product of such targets. For a product consider only the finitely many factors touched by the computation of $b$. Fix the starting cutoffs $a_i$ there and their finite prescriptions. Choose $t\ge b$ so far out that the finite starting computations just specified are independent of the data in source row $t$. Translate the alternative answer skipping row $t$, and let its cutoffs be $c_i$. Retain the following finite collection of $Y$ problems:
+\begin{enumerate}
+\item every child with a prescription used in returning $b$,
+\item in each touched factor every child in $[a_i,c_i)$.
+\end{enumerate}
+Retain each child only once and keep its prescriptions. Answer every remaining request from the alternative, using the old cutoff in the touched factors and the alternative elsewhere. This is possible precisely because the gap has been retained.
+
+Vary the answer to $X$ in source row $t$ in the starting translation. Its retained pieces give the forward map. Label them by the parts of their labels in row $t$. Given any answers to the pieces, the indicated completion still decodes cutoff $b$, so the decoder has to answer row $t$. All its support there must come from the retained pieces. Lemma~\ref{lm:cone} now gives
+\begin{equation}\label{eq:gapextract}
+                              X\Dred Y^r .
+\end{equation}
+The starting translation need not keep \emph{answers} on the gap fixed. Its cutoff is fixed, so it supplies those answers continuously as row $t$ varies. This order of choosing the row and the alternative is important.
+
+Next take a target beginning with $\pat E$ or $\pat I$, again allowing initial products. Keep the selected $\pat E$ children and the $\pat I$ list prefixes touched by the computation of $b$, with all their finite prescriptions. Their common child shape is $Y$. Now vary \emph{all} the source rows $t\ge T$ independently in the starting translation, with $T\ge b$ chosen beyond its finitely many queries. Label the fixed pieces by the parts of their labels on this whole tail. For each requested row $t\ge T$ complete the other entries from the corresponding alternative skipping $t$. At a retained $\pat E$ the selected child supplies the entire answer, and at a retained $\pat I$ the alternative supplies a continuation. The completion is allowed to depend on $t$. Each one gives the same cutoff $b$, and the answer in row $t$ uses only labels from the pieces there. Together the decodings give
+\begin{equation}\label{eq:tailextract}
+                            \pat A X\Dred Y^r .
+\end{equation}
+If only bare leaves occur after initial products, every one of those leaves must occur also in the alternatives. It contributes nothing in any sufficiently late row, which is impossible.
+
+By induction \eqref{eq:gapextract} and \eqref{eq:tailextract} give the same comparisons with one copy on the right. Thus $\pat F X$ reduces to the encountered $\pat F Y$, or to $\pat E Y$ and hence $\pat I Y$ in the second case. Any initial $\pat A$ letters can be reinserted or omitted. This proves the entire second row of \eqref{eq:alg} for shapes.
+
+\subsection{Removing an initial universal requirement}
+
+Let the source begin with $\pat A$ or $\pat I$, and the target be $\pat A Y$ or $\pat F Y$. In the latter case fix the $d$ output cutoffs by Lemma~\ref{lm:copies}. Restrict the decoder to these cutoffs and reindex the tails. In either case the target now consists of products of $Y$. For source $\pat A X$ restrict to the subproblem $X$ by repetition. For source $\pat I X$ restrict to $\pat E X$ by repeating each row infinitely often. These subproblems after contraction begin with $\pat E$ or $\pat F$, apart from the bare case. The preceding arguments for initial products strip the leading $\pat A$ from the target, giving the desired comparison with $Y$. They apply before contracting $\pat A Y$, even if $Y$ begins with $\pat I$. This proves the first two columns.
+
+\section{Separating the entries of an infinite list}\label{sec:tags}
+
+For the rest of the proof of Theorem~\ref{th:shape} the target is $(\pat I Y)^d$. Call a position $(\ell,k)$, where $1\le\ell\le d$ and $k$ is the row index in that list, a slot. An answer selects infinitely many slots in every list and supplies a $Y$ answer in each. A slot can be used whenever we have an allowed $Y$ answer for it, independently of the answers in all other slots.
+
+\subsection{A local extraction}
+
+We make precise why a decoder that can choose a slot must sometimes work with the contents of just one slot. Select infinitely many slots in each list. Give each selected slot $h$ a nonempty further pruning $B_h$ of its $Y$ answers. Suppose we have $n$ requests to the decoder, each of which, on any mixture consisting of infinitely many such slots per list, identifies one used slot $h$ and gives a solution for that request using the labels of $h$ alone. We will specify the requests and the labeling in each application. Both the identification and the solution must be continuous.
+
+For a particular request, call $h$ good if there is a continuous rule on $B_h$ solving it with the prescribed labels there. The rule may include the choice of an additional index carried by those labels. If $h$ is not good there is a point of $B_h$ with no relative neighborhood admitting such a rule. Otherwise a countable clopen cover by sets carrying rules, disjointified in enumeration order, would give one rule on the whole space.
+
+\begin{lemma}\label{lm:slots}
+For each request, in at least one list all but finitely many selected slots are good. Some one slot is good for at least $\lceil n/d\rceil$ requests simultaneously.
+\end{lemma}
+\begin{proof}
+If a request had infinitely many bad slots in every list, use only these and take at each a point with no local rule. Once the decoder has identified a slot, fix everything else and vary its answer in a small neighborhood. The identification stays fixed by continuity. The resulting solution is a local rule, a contradiction. Assign each request to one list satisfying the first assertion and use the pigeonhole principle.
+\end{proof}
+
+In the applications we prescribe a family of encodings in each slot and prune to the union of their supports. This does not force the received answer to be one of the encodings. The lemma applies to \emph{all} answers in that pruning. The criterion for identifying a slot will be that each relevant source leaf can occur in the labels of at most one slot. We call a number distinguishing these occurrences a tag.
+
+\subsection{Existential choices}
+
+Suppose $(\pat E X)^n\Dred(\pat I Y)^d$. Choose successively infinitely many slots in each list, using at each step a fresh common branch number for all $n$ source choices. Select a new index in the desired list from the resulting forward answer. Record the finite data needed for this occurrence. The shape $X$ starts with $\pat A,\pat I$ or is bare, so Lemma~\ref{lm:copies} lets us vary $X^n$ independently while keeping those data. This gives an encoder into the slot's $Y$ tree. Use the pruning just described. In that slot every label lies over its own branch number, in whichever source copies the label meets.
+
+Ask for the decoded choice and answer in each source copy. Its branch number identifies the slot, since at least one leaf is needed and the branch numbers were distinct. Every leaf used in that copy comes from that slot. Project it back through the copy in Lemma~\ref{lm:copies}, obtaining an $X$ answer. Thus Lemma~\ref{lm:slots} supplies a slot good for at least $\lceil n/d\rceil$ copies. Its encoder can be restricted to those copies by filling the others with fixed answers, and its labels restricted and projected accordingly. Hence
+\[
+                          X^{\lceil n/d\rceil}\Dred Y .
+\]
+This gives both conclusions of the third row of \eqref{eq:alg} in the last column.
+
+\subsection{A block of independent choices}
+
+We use the following observation behind \cite[Theorems 4.14--4.15]{kh}. The cofinite conclusion permits several independent lists.
+
+\begin{lemma}\label{lm:many}
+Suppose that each $g\in\Baire$ continuously supplies an infinite list of distinct numbers. For all but finitely many $n$ there are infinitely many numbers $k$ such that
+\[
+              \{g(n): k\text{ occurs on the list for }g\}
+\]
+is unbounded.
+\end{lemma}
+\begin{proof}
+If this fails, take infinitely many exceptional coordinates $n_0,n_1,\ldots$ and let $U_i$ be the finite set of numbers unbounded at $n_i$. For $i\ge 1$, every number in $U_i\setminus\bigcup_{r<i}U_r$ is bounded at $n_{i-1}$. Choose $g(n_{i-1})$ above all these finitely many bounds. Complete $g$ arbitrarily. Its list avoids $(\bigcup_i U_i)\setminus U_0$. Take a listed number outside $U_0$. Its occurrence uses only finitely many coordinates of $g$, so it belongs to every $U_i$ for all sufficiently large $i$, a contradiction.
+\end{proof}
+
+
+Suppose $\pat{AE}X\Dred(\pat I Y)^d$. Fix $n$ and divide the source rows into consecutive blocks of length $n$. On block $r$ use branch $g(r)$ in every row, with fixed further answers. Apply Lemma~\ref{lm:many} to each list and choose a single block on which all $d$ lists have infinitely many slots with unbounded possible branch numbers. Select these slots.
+
+At each selected slot choose infinitely many occurrences using different branch numbers in this block. Make these numbers distinct over all slots, by choosing one at a time in a countable enumeration visiting each slot infinitely often. In slot $h$ let number $j_{h,r}$ denote the tag of its $r$th occurrence. In each such occurrence preserve the finite data forcing the slot and insert arbitrary $X$ answers in the $n$ rows of the block by Lemma~\ref{lm:copies}. Prune to the union of the resulting supports in that slot.
+
+A request now specifies a row within the block. The decoded branch identifies both $h$ and $r$. Its $X$ answer projects back through the corresponding copy, and every leaf it needs from the block lies under that tag in slot $h$. Interpret $r$ as a code for an arbitrary $n$-tuple of branch numbers, and read its digit for the requested row. This gives the local problem $\pat E X$ in that coordinate. More explicitly, relabel a source leaf under $j_{h,r}$ by the digit in that coordinate followed by its projection in $X$, discarding leaves outside the block and empty projections. The original decoder, followed by the projection, uses only such labels. Conversely, given any tuple of $n$ choices and $X$ answers, take its code $r$ and use the encoder belonging to $j_{h,r}$. This verifies the forward inclusion even though the original answers used one common branch on the block.
+
+Applying Lemma~\ref{lm:slots} and forgetting unused coordinates gives
+\[
+                        (\pat E X)^{\lceil n/d\rceil}\Dred Y .
+\]
+As $n$ was arbitrary, induction gives $\kfa(\pat E X,Y)=2$.
+
+\subsection{Cutoffs in a block}
+
+If $\pat{AF}X\Dred(\pat I Y)^d$, use cutoff $g(r)$ in source row $r$, with fixed answers beyond it. Again Lemma~\ref{lm:many} gives a common row $i$ and infinitely many slots in each list with unbounded possible cutoffs there. At each slot fix a starting occurrence and its answer. Use the resulting mixture and fix the finite computation decoding a cutoff $b$ at $i$.
+
+We can now use the cutoff argument of Section~\ref{sec:extract} inside the slots. We give the details that permit this use. For each $t$ every selected slot has an alternative answer contributing no label at $(i,t)$, obtained by using a cutoff greater than $t$ at $i$. Also, in the finitely many starting occurrences touched by the computation of $b$, we can vary all sufficiently late child answers of row $i$ independently, keeping the slot indices and the required finite fragments fixed. Use the same new tail in these finitely many encodings. The original cutoffs at $i$ in the different occurrences need not agree. Take the tail beyond all of them as well as beyond all the finite queries. The unused slots can be completed entirely by alternatives.
+
+If $Y$ starts with $\pat F$ after initial products, \eqref{eq:gapextract} gives $X\Dred Z^r$ for its child shape $Z$. If it starts there with $\pat E$ or $\pat I$, \eqref{eq:tailextract} gives $\pat A X\Dred Z^r$. With only bare leaves there is a contradiction as before. In each possible case $\pat F X\Dred Y$ follows by induction and insertion. Since $\pat F X$ takes arbitrary finite conjunctions, this gives $\kfa(\pat F X,Y)=2$. We have proved the first row of the last column.
+
+\section{When the source itself chooses a list}\label{sec:powers}
+
+We prove the remaining corner $J(p)$ of the table for shapes. The decoder now chooses which source rows to answer. The block singled out in the preceding section could be missed entirely. We first force distinct tags on \emph{every} sufficiently high row. For powers of a list we need a second argument, since an index can be tied to the very row it names.
+
+\subsection{A single list}
+
+\begin{lemma}\label{lm:avoidpairs}
+Suppose $g\in\Baire$ continuously supplies an infinite list of distinct numbers. There is $N$ such that for infinitely many $k$, the occurrence of $k$ is possible while avoiding any prescribed finite set of pairs $(i,g(i))$ with $i\ge N$.
+\end{lemma}
+\begin{proof}
+Otherwise, for each $N$ all sufficiently large $k$ have a finite set of pairs on rows $i\ge N$ which every $g$ producing $k$ must hit. For all large $k$ choose such sets with $N=N_k$ tending to infinity, by taking increasing thresholds for $N=0,1,\ldots$. A fixed row belongs to only finitely many sets. Choose its value outside all the forbidden pairs there. The resulting list would be bounded.
+\end{proof}
+
+Assume $\pat I p\Dred(\pat I Y)^d$. We first show $p\Dred Y$. If $p$ is bare or starts with $\pat A$ or $\pat I$, restrict to $\pat E p$ by repetition and use Section~\ref{sec:tags}. Otherwise use source answers selecting every row. At row $i$ use $g(i)$ as the $\pat E$ choice or the $\pat F$ cutoff of $p$, with fixed inner answers. Apply Lemma~\ref{lm:avoidpairs} separately to the lists, increasing the $d$ thresholds to their maximum $N$.
+
+For $p=\pat F X$, take the slots given by the lemma with any one starting occurrence each. Decode a row $i\ge N$ and a cutoff $b$ there, fixing the finite data for both decisions. Every selected slot can use an alternative with cutoff greater than $t$ at $i$, by avoiding $(i,0),\ldots,(i,t)$. The argument for cutoffs in a block applies with those finite data and gives $\pat F X\Dred Y$.
+
+For $p=\pat E X$, choose infinitely many occurrences for each selected slot, indexed by $r\in\nat$. Arrange that each high pair (row at least $N$, branch) occurs in the source answers for at most one $(h,r)$. Here it suffices to retain the finite source prefix forcing each slot. At each finite step avoid all high pairs used so far and take such a prefix, including intervening rows. Complete it by an infinite increasing continuation. To do this simultaneously, interleave the creation of prefixes with adding one new row at a time to each existing continuation, always using a fresh high pair. Preserving a prefix forces its occurrence regardless of the continuation.
+
+In all high rows of the answer for $(h,r)$ insert the same variable $X$ answer by Lemma~\ref{lm:copies}, respecting all finite prescriptions. Prune each slot to the union of the resulting supports. A decoded row $i\ge N$ and its branch now identify $(h,r)$, and the $X$ answer there projects back through the insertion on that row. Relabel the projected leaves by prefixing $r$. This is the one-request case of Lemma~\ref{lm:slots}, with $r$ as the freely chosen $\pat E$ index. It gives $\pat E X\Dred Y$. This proves the assertion for one copy.
+
+\subsection{Several lists}
+
+We next prove that if
+\begin{equation}\label{eq:listpower}
+                 (\pat I p)^n\Dred(\pat I Y)^d
+\end{equation}
+for unbounded $n$ and fixed $d$, then $\kfa([\pat E p],Y)=2$. Here the square brackets mean simplification of shapes. We need a fact about $n$ independent infinite sets.
+
+\begin{lemma}\label{lm:free}
+Let $n\ge2$. For every $n$-tuple of infinite subsets $S_1,\ldots,S_n$ of $\nat$ let an infinite set $T$ be given. For some coordinate $j$ and some $N$, infinitely many indices $k$ can occur in $T$ while the other $n-1$ sets simultaneously avoid arbitrary prescribed finite sets of numbers at least $N$.
+\end{lemma}
+\begin{proof}
+If the conclusion fails, for each sufficiently large $k$ and every $j$ there is a finite set $B_{k,j}$ of pairs $(i,t)$ with $i\ne j$ and $t\ge N_k$, where $N_k$ tends to infinity, which must be hit whenever $k\in T$. A hit means $t\in S_i$. As before one can take common thresholds since there are finitely many coordinates.
+
+On vertices $(i,t)$ join two vertices in different coordinates whenever they occur in the same union $\bigcup_j B_{k,j}$ for some $k$. This graph is locally finite. Choose an independent set infinite in each coordinate by visiting the coordinates cyclically, at each step avoiding the finitely many earlier vertices and their neighbors. Use its sections as $S_i$. For a particular large $k$ the hits in that union all lie in at most one coordinate $j$, so $B_{k,j}$ is missed. This excludes every large $k$.
+\end{proof}
+
+Return to \eqref{eq:listpower}. Use arbitrary infinite subsets of the rows in each source list and fix default $p$ answers there. Apply Lemma~\ref{lm:free} to each target list. Discard its one exceptional coordinate for each of the $d$ applications and use a common threshold $N$. At least $n-d$ source coordinates remain. In each target list select infinitely many slots with the conclusion of the lemma.
+
+For each slot $h$ choose infinitely many occurrences indexed by $r$. As in the single-list proof, arrange that in every remaining coordinate each row $i\ge N$ used in a source answer belongs to at most one $(h,r)$. This time the avoided pairs are (coordinate, row). Keep the finite prefixes forcing an occurrence and interleave the construction of all their continuations, avoiding previously used high rows in the relevant coordinates. The discarded coordinates have no restrictions.
+
+Define a shape $X$ by
+\[
+ X=\begin{cases}
+       R & p=\pat E R,\\
+       [\pat A R] & p=\pat F R,\\
+       p & p=\leaf\text{ or begins with }\pat A,\pat I .
+    \end{cases}
+             \qquad  [\pat E X]=[\pat E p].
+\]
+Within any prescribed finite part of a $p$ answer we can encode a free $X$ answer and project back. For the third case use Lemma~\ref{lm:copies}. In the first keep the selected branch and use the same lemma under it. Give other branches empty labels and restrict the projection to answers supported on the selected branch. In the second case keep the cutoff, fix the finite initial data, and beyond them repeat each row of $\pat A R$ infinitely often. Any cutoff still leaves a copy of every row. Use the diagram from $X$ to $\pat A R$ for the repeated rows, with empty labels on the fixed initial block. Any pruning it requires is preserved on projecting a decoded answer, since every decoded leaf is covered by a label from the chosen encodings.
+
+In the first case, when projecting an answer at a high row in the decoded source, the selected branch is forced. Indeed only one occurrence $(h,r)$ can supply any leaf in that row, and its encodings there all use that one branch. This follows by pruning the slot to the union of the supports of the encodings as above.
+
+Code a tuple of as many branch numbers as there are remaining coordinates by $r$. In the answer for $(h,r)$ insert one free $X$ answer per remaining coordinate in all its high rows, preserving the finite data. Decode a high row in each such coordinate. Its index identifies $(h,r)$. Project the inner answer as above and use the corresponding digit of $r$ as the outer choice. The required labels are obtained by projecting the high-row labels and prefixing that digit, taking the union over rows with the same tag. In the finite convention this takes only finitely many nonempty contributions at a leaf, since the original label is finite and all the substitutions preserve finiteness. The forward map can supply every tuple of digits and inner answers independently.
+
+By Lemma~\ref{lm:slots}, for $n>d$ we obtain
+\[
+                        (\pat E X)^{\lceil(n-d)/d\rceil}\Dred Y
+\]
+after forgetting any extra coordinates. Induction now gives $\kfa([\pat E p],Y)=2$. Together with the single-list argument and the positive constructions this finishes Theorem~\ref{th:shape}.\unskip\nobreak\hspace{.3em}\hfill\mbox{$\square$}
+
+\section{Why the sparse rows need an extra quantifier}\label{sec:sparse}
+
+The distinction between $\pat{AFE}$ and $\pat{IFE}$ survives every fixed finite number of lists. We give the proof in some detail. It is the separation at the bottom of one of the two tests in the decision procedure.
+
+\begin{theorem}\label{th:sparse}
+Let $Z$ be a word whose level does not dominate $\sig3$. For each fixed $d\ge1$,
+\[
+                   H=\pat{IFE}\ \nlec\ (\pat I Z)^d.
+\]
+\end{theorem}
+
+We need a simple property of $Z$. If we prescribe a finite part of an answer, the set of instances admitting an extension of that prescription is relatively closed among true instances, in a suitable presentation. Indeed the words in question reduce, after the simplifications of Section~\ref{sec:rules}, to a sublist of
+\[
+ \epsilon,\ \pat E,\ \pat A,\ \pat I,\ \pat F,\ \pat{FA},\ 
+ \pat{EA},\ \pat{AF},\ \pat{AFA},\ \pat{IA},\ \pat{IFA},\ \pat{AEA},\ \pat{IEA}.
+\]
+Here $\epsilon$ denotes the empty word. To check the list, append letters from the left and stop at the first level dominating $\sig3$. Searches which always succeed on true instances may be suppressed. At the second level a cutoff or a selection among closed tests has a closed validity condition. In a product prescribe finitely many coordinates. In an infinite list prescribe a finite initial segment, including any required choices or bounds there. Once the list problem is true the tail can always be completed. We use prescriptions of this form throughout.
+
+\subsection{Traces and resets}
+
+Write $x(i,t,s)$ for the bits of an $H$ instance. Cell $(i,t)$ lights up if some bit there is one. A cell which stays dark is a \emph{hole}. An answer supplies an increasing sequence of rows $i$ with cutoffs $a_i$ above all holes in the respective rows. Open searches are suppressed.
+
+Suppose the indicated continuous maps exist. We concentrate on inputs in which every row has finitely many holes. The maps see the original bit topology. For the argument we put a finer topology on these inputs. Record also the finite set $D_i(x)$ of all holes in each row, using the discrete topology on finite subsets of $\nat$. In the product of the bit and record spaces, consistency is a $G_\delta$ condition. Each recorded hole stays dark and every unrecorded cell eventually lights up. This gives a nonempty Polish space $\mathcal X$. A basic open set specifies finitely many bits and the \emph{complete} hole sets on finitely many rows.
+
+There are two uses for this topology. A finite piece of a source answer stays valid on a neighborhood. Also any finite hole set on a fresh row can be prescribed by passing to an open subset. In particular a comeager assertion on a fixed basic open set will still apply after a new hole is imposed on a fresh row, even when the construction has meanwhile passed through a neighborhood in which that cell was lit.
+
+For list $\ell$ of the forward translation call $k$ attainable at $x$ if some source answer puts $k$ on that list. This has a finite trace, consisting of finitely many bits and a finite initial segment of the source answer forcing the occurrence on valid data. The rows of the segment are its support. Such a segment always extends at points of $\mathcal X$ where the stated cutoffs are valid. Attainability with any prescribed restriction on the finite support is open in $\mathcal X$.
+
+Write $x^{j,m}$ for the point obtained by making cell $(j,m)$ a hole. For each $x,j$ choose an increasing sequence of $m$'s along which the attainability bits at $x^{j,m}$ converge for \emph{all} pairs $(\ell,k)$. Use unrestricted traces. To make a Borel choice, enumerate the pairs. At each step keep the yes positions in the remaining infinite set if infinitely many are yes, and the no positions otherwise. Take the least retained position above the preceding choice. The tests used are Borel since each fixed reset is continuous on $\mathcal X$. Call $k$ persistent in list $\ell$ at row $j$ if the limit is one. The choices are made once on $\mathcal X$, independently of later restrictions.
+
+For cofinite $J\subseteq\nat$ and finite $D$ disjoint from $J$, allow only traces missing $D$, and define
+\begin{align*}
+ L_{\ell,J}^D(x)&=\{k:\text{there is an allowed trace and for each }j\in J\\[-2pt]
+ &\hspace{87pt}\text{there is an allowed trace missing }j\},\\
+ P_{\ell,J}^D(x)&=\{k:\text{there is an allowed trace and }k
+                 \text{ persists at every }j\in J\}.
+\end{align*}
+The list in both lines is $\ell$. A trace missing $j$ survives all sufficiently late resets there. Thus $L\subseteq P$. Membership in $L$ is open. After obtaining one trace we need check only the finitely many rows of $J$ in its support. Membership in $P$ is Borel.
+
+\begin{lemma}\label{lm:pivot}
+There are a single list $\ell$, a nonempty basic open set $U$ and $b\in\nat$ such that, for comeagerly many $x\in U$,
+\[
+ P_{\ell,\nat}^{\varnothing}(x)\subseteq[0,b)
+ \quad\text{and}\quad
+ P_{\ell,J}^{\varnothing}(x)\text{ is finite for every cofinite }J.
+\]
+\end{lemma}
+
+\begin{proof}
+Fix $x$. Suppose that for each list some cofinite $J_\ell$ gives an infinite set in the second assertion. Intersect the $d$ sets of rows to obtain one cofinite $J$ working for all lists. In each list use infinitely many such indices in increasing order. At each occurrence supply a $Z$ answer from any forward translation giving that occurrence at $x$.
+
+The decoder must eventually name a row $j\in J$ and a cutoff $a$ there. Fix the finite bit queries, list prefixes and finite parts of the $Z$ answers used. For all sufficiently late $m$ on the sequence chosen for $x,j$, every required index is attainable at $x^{j,m}$, possibly by different source answers. Hence its $Z$ instance there is true.
+
+The old finite prescriptions inside $Z$ are still possible. Enlarge each original trace to force that finite part too. Choose $m$ beyond all cells mentioned by the bit queries of these traces and of the decoder, and above all holes in row $j$. Approximate $x^{j,m}$ in the original bit topology by lighting the new hole later and later. Every approximant sufficiently far along has the old hole sets and realizes all the enlarged traces, each with its own source answer. The instance map is continuous in this topology. Relative closedness on true $Z$ instances now gives the required prescriptions at the reset. The lists extend since the source is still true. For $m\ge a$ the same computation returns an invalid cutoff, a contradiction.
+
+Thus at each $x$ some one list has the simultaneous finiteness property. This is a Borel property, with only countably many $J$ to test. The finitely many lists and countably many bounds for $J=\nat$ yield a countable Borel cover. One member is comeager on a nonempty basic open set.
+\end{proof}
+
+\subsection{Keeping one list bounded}
+
+Fix $\ell,U,b$ from the lemma. Suppress $\ell$ and call $k\ge b$ large. Keep disjoint finite sets $S$ of chosen rows and $D$ of excluded rows. Put $J=\nat\setminus(S\cup D)$. On a current nonempty basic open subset of $U$ maintain
+\begin{equation}\label{eq:invariant}
+      P_J^D(x)\text{ contains no large index for comeagerly many }x .
+\end{equation}
+At the start put the rows whose hole sets are specified by $U$ into $D$. This is legitimate for the following general reason. If we exclude an additional finite set $D'\subseteq J$, any trace now allowed automatically witnesses persistence at the newly excluded rows. Consequently
+\[
+              P_{J\setminus D'}^{D\cup D'}\subseteq P_J^D .
+\]
+At the end of each step exclude any further rows with fixed hole sets, other than those already chosen.
+
+Take $n=\min J$ and $J'=J\setminus\{n\}$. First pass to an ordinary basic open subset fixing the finite hole set on row $n$. By Lemma~\ref{lm:pivot} we may shrink further to get a common finite bound on $P_{J'}^D$ off a meager set. This bound holds everywhere for $L_{J'}^D$ by openness. Decide membership in $L_{J'}^D$ for every large index within the bound by finitely many further open restrictions. A negative decision, including the bound, survives the following operation. Add one fresh hole to the specified set on row $n$, leaving all other specifications in place. Indeed any finite collection of allowed traces certifying membership after the change can be realized together before it by lighting the new hole late. All the cutoffs used remain valid.
+
+The remaining large indices belong to $L_{J'}^D$ throughout the neighborhood. They persist at every row of $J'$. By \eqref{eq:invariant} they must fail to persist at $n$ for comeagerly many points. Choose one such point $x$ outside the boundaries of the countably many open tests of attainability at $z^{n,m}$, viewed as tests on $z$. One sufficiently late $m$ from the common sequence for $x,n$ makes all these indices unattainable at once. Take $m$ outside the fixed hole set and all cells specified so far on row $n$. The failures hold on a basic neighborhood of $x$ for this fixed reset.
+
+Replace the hole set on row $n$ by its union with $\{m\}$ and retain the last neighborhood's specifications outside that cell. We stay inside $U$ and the basic set at the start of the step, since neither had fixed the hole set on row $n$ and their bit specifications are preserved. Every point of the resulting basic open set is a reset of a point of the last neighborhood, as one sees by copying the old cell from $x$. If the finite list was empty we may skip the reset. We have obtained
+\begin{equation}\label{eq:clean}
+                  L_{J'}^D(x)\text{ has no large member anywhere}.
+\end{equation}
+Choose row $n$, keeping its hole set fixed henceforth, and give it a cutoff above all its holes.
+
+Apply Lemma~\ref{lm:pivot} again, now inside this new open subset of $U$. We can shrink to bound $P_{J'}^D$ outside a meager set. Consider each large index $k$ within this finite bound. If membership in $P_{J'}^D$ is meager on the current neighborhood, do nothing. Otherwise choose a point of membership outside the boundaries of all open tests for an allowed trace for $k$ missing $j$, $j\in J'$. By \eqref{eq:clean} at least one test fails. Shrink to keep it false and mark that $j$ for exclusion. Keep $D$ unchanged during the finite procedure. Exclude the marked rows together at the end. By the displayed inclusion above, the new $P$ is contained in the previous one, and the marked exclusions remove every case requiring action. This restores \eqref{eq:invariant}.
+
+\subsection{The limit}
+
+Iterate, choosing an additional row at every step. At step $s$ also fix the first $s$ bits and the hole sets of the first $s$ rows, and insist on a lit bit in each of the first $s$ cells of a fixed enumeration unless recorded as a hole. These are ordinary open restrictions. Exclude newly fixed rows as above. Thus the nested conditions at the ends of the steps determine a point of $\mathcal X$. The chosen rows and their fixed cutoffs form a source answer. If its forward translation in list $\ell$ ever gives a large $k$, take a finite trace. At a stage by which all its rows have been chosen and all its bits fixed, that trace works throughout the current neighborhood and misses every row in $J$. Hence $k\in L_J^D$ there, contrary to \eqref{eq:invariant}. Infinitely many distinct entries below $b$ are impossible. This proves Theorem~\ref{th:sparse}.\unskip\nobreak\hspace{.3em}\hfill\mbox{$\square$}
+
+
+\section{Recovering diagrams from reductions}\label{sec:projection}
+
+Return to bit tables. Cutting a word just before a suffix replaces each occurrence of that suffix by a single leaf. A diagram between the resulting trees is useful only if the choice of where to cut rules out information hidden \emph{inside} a leaf. We use two different tests for this. A suffix beginning with a universal quantifier can be varied inside arbitrarily small neighborhoods. A bare cutoff, on the other hand, can be fixed by a single query. In that case we count the finitely many cutoff queries needed to reach a leaf.
+
+\subsection{Completing the upper part of a tree}
+
+We will repeatedly use the following elementary fact. In a fixed upper answer prescribe finitely many data, possibly including requests inside some of its terminal occurrences. There is a finite set of leaves of that answer with this property. Given, for each such leaf, an upper answer visiting it, one can assemble an upper answer respecting the prescribed upper data and visiting all requested leaves. Use only portions of the given answers and the prescribed choices. At a requested leaf an inner answer supplied separately may be substituted.
+
+To see this, close the finite requirements under ancestors and finite initial parts of lists. At $\pat E$ a leaf under the selected branch forces that branch. At $\pat A$ one answer supplies all unmentioned children. At $\pat F$ include a leaf below the first row of the prescribed tail. An answer reaching that row supplies every later child. At $\pat I$ keep the required prefix, then continue with any given list beyond its last entry. Apply the same procedure recursively to the finitely many specified children, adding a leaf whenever an otherwise empty requirement needs a whole answer. The construction is continuous in the supplied data. For a finite product apply it in each factor. In particular the answers witnessing individual leaves may come from different source witnesses.
+
+\subsection{A cut before a variable suffix}
+
+For a word $T$ beginning with $\pat A$ or $\pat I$, say that a word $R$ admits $T$ if $T\lec R^d$ for some fixed $d$. If a target $y$ has a suffix admitting $T$, write
+\[
+             y=B R,\qquad \cut_T(y)=[B]
+\]
+using the shortest such suffix and the arbitrary-label convention. For $T=C,G$ this is just the shortest suffix whose level dominates that of $T$, by Lemma~\ref{lm:basic}. For $H$ we give an explicit test below.
+
+\begin{lemma}\label{lm:cut}
+For $T=C,G,H$ suppose $(P T)^n\lec y^d$. Then the cut exists and
+\[
+                         [P]^n\Dred\cut_T(y)^d
+\]
+with arbitrary labels.
+\end{lemma}
+
+\begin{proof}
+We have $T\lem (P T)^n$ by ignoring indices and duplicating the instance, so the cut exists. Write $R=aZ$ with $a$ a single letter. The empty word cannot admit $T$, by level. Work at the all-true source table. Retain just the target leaves reached by some forward answer. At each retained leaf $e$ put
+\[
+ \lambda(e)=\bigcap\{\supp u:\text{the forward image of the source answer }u
+                                 \text{ reaches }e\},
+\]
+where the supports on the right are taken at the $T$ cut. The image may depend on the inner answers as well. Fill any source upper answer with fixed inner answers to obtain the forward map. For each retained leaf fix a forward occurrence, using its $R$ answer as a template there. Fill every pruned upper target answer with these templates and apply the original decoder, forgetting the inner $T$ answers. These are continuous operations at the fixed table. The forward inclusion of \eqref{eq:label} holds by definition.
+
+Suppose the decoder reaches a source occurrence $t$ not covered by the union of the labels. Fix its finite computation reaching $t$. Use the preceding completion fact to select finitely many target leaves, including all those where the computation reads inside $R$. For each selected $e$ there is a source answer missing $t$ whose image reaches $e$. Call it the alternative for $e$. We show that the missing label would give a continuous reduction of $T$ to a fixed finite power of $Z$.
+
+Replace the source table at $t$ by a shifted copy of an arbitrary $T$ input, leaving all other occurrences true. The alternatives remain valid even if that input is false. Preserve their finite computations reaching $e$ and their first cutoff at $e$ if $a=\pat F$. Also preserve all original input queries of the decoder. For each chosen template, on true inputs we can re-create its finite prescribed data by using its original source answer with the shifted witness inserted at $t$ if needed. Lemma~\ref{lm:copies} allows one shift for all these finite requirements, including the different finite source answer fragments used by the templates. The alternatives and their required occurrences work on \emph{all} inputs, since their witnesses avoid $t$.
+
+Here is the finite product to which we reduce. Its factors come from the changed target instance, which is continuously determined by the new input. At every required $R$ template use the following problems:
+\begin{itemize}
+\item For $\pat E$ take the selected $Z$ child with the prescribed finite part of its answer.
+\item For $\pat A$ take the finitely many requested $Z$ children.
+\item For $\pat I$ take the children of the required list prefix.
+\item For $\pat F$ take the requested children and all children between the prescribed cutoff and the alternative cutoff if the latter is larger.
+\end{itemize}
+Keep all finite prescriptions inside those children. We may specify the first choice or cutoff of the template even if not read, and use no factors where no inner data are required. Lemma~\ref{lm:cone} turns the resulting finite family into a fixed power of $Z$. An empty family may be padded by a true instance.
+
+A true input supplies answers to these problems by the template computations. Conversely their answers, together with the alternatives, complete all the requested $R$ fragments, using the alternative for the unused product rows or the infinite continuation. Assemble the upper answers as above. This gives a genuine target answer preserving the decoder's computation reaching $t$. The original reduction preserves truth, so the changed source is true and the decoder supplies a $T$ answer at $t$. Projecting back through the shift gives an answer to the new input. This proves the claimed reduction, contrary to the minimality of $R$. We have established the backward inclusion. Composition with the shape contractions finishes the proof.
+\end{proof}
+
+\subsection{A cut at a cutoff}
+
+Let $T=U$ or $V$. Take the shortest suffix $aZ$ of $y$ whose level dominates that of $T$ and write $y=B aZ$. As in Lemma~\ref{lm:basic}, $a\in\{\pat E,\pat F,\pat I\}$. Put
+\begin{equation}\label{eq:finite-cut}
+ \cut_T(y)=
+ \begin{cases}
+      B\pat E & a=\pat E,\pat F,\\
+      B\pat I & a=\pat I.
+ \end{cases}
+\end{equation}
+Use finite labels. For reduced $y$ these shapes are contracted. An $\pat F$ at this cut is represented by the \emph{choice of its cutoff}, so one leaf stands for the entire selected tail. A leaf under $\pat I$ stands for a selected index, independently of its position on the list.
+
+\begin{lemma}\label{lm:finite-cut}
+If $(P T)^n\lec y^d$ for $T=U,V$, then the cut \eqref{eq:finite-cut} exists and $[P]^n\Dred\cut_T(y)^d$ with finite labels.
+\end{lemma}
+
+\begin{proof}
+Existence follows by level. Suppress open searches under $V$. At the all-true source table use \emph{zero} for every source terminal cutoff, allowing all upper answers. Retain the projected target leaves obtained in this way. A finite trace forcing a leaf specifies finitely many input bits, upper answer data and terminal cutoff values. Take as label the intersection, over all such occurrences and traces, of the finite sets of source positions whose cutoffs were specified. Use traces specifying only visited positions. The resulting finite labels satisfy the forward inclusion with the indicated zero-cutoff encoding.
+
+At each retained leaf choose an inner template from one of these occurrences. At a cutoff leaf this includes answers on its whole selected tail. Use these templates and the original decoder at the starting input to define the backward map. Suppose a decoded source leaf $t$ is uncovered. Fix the finite computation through the cutoff $u$ returned at $t$, and take finitely many target leaves as in the completion fact. For each, choose an alternative trace not specifying the cutoff at $t$. Change cell $m\ge u$ at $t$ into a failure, far beyond all the finite bit queries. For $U$ this means changing one bit to zero. For $V$ it means making a hole. Every chosen alternative still reaches its leaf, since the cutoff at $t$, if needed, may be raised to $m+1$.
+
+For $T=U$, the suffix $Z$ has level not dominating $\sig2$. Its reduced possibilities are $\epsilon,\pat E,C,G$. On success all inner answers can be obtained from the instance. We may use encodings with these answers suppressed throughout, also for a whole tail at $\pat F$. Thus there are no further data to preserve.
+
+For $T=V$, the suffix $Z$ has level not dominating $\sig3$. The relative closedness established at the start of Section~\ref{sec:sparse} applies. At each requested leaf the alternative makes the relevant $Z$ instances true, including all children of the selected tail in the cutoff case. The old finite prescriptions inside them extend. Indeed choose $m$ also past the bit queries of the finitely many template computations giving those prescriptions. Light the new hole later and later, keeping all other bits as they were. The original zero cutoffs work on each approximant and the prescribed fragments are realized there. Take the limit at the true $Z$ instances. This argument uses only finitely many prescribed fragments even when an entire tail is represented by a leaf.
+
+The alternatives and these preserved fragments now give an answer with the same decoded cutoff $u$, which is invalid. This contradiction proves \eqref{eq:label}.
+\end{proof}
+
+\section{Necessity of the table}\label{sec:necessary}
+
+We put the two kinds of cut together. We include the details of the boundary cases because erasing a cutoff and erasing a whole infinite list would lead to different orders.
+
+Let $r(x,y)$ be two if $x^n\lec y^d$ for unbounded $n$ and some fixed $d$, one if $x\lec y^d$ for some $d$ but the preceding condition fails, and zero otherwise. One can always fill unused source coordinates by true instances. Thus the positive constructions already give $\Sc\le r$. We will bound $r$ from above by the values of diagrams and show that these values in turn are bounded by $\Sc$.
+
+In this section a missing cut gives value zero. For reduced $x$ other than $\epsilon,\pat E$, write $x=P T$ with the \emph{longest} ending in $\{C,G,U,V,H\}$. These are all possibilities by \eqref{eq:tail}. For $T\ne H$ set
+\begin{equation}\label{eq:test}
+        \tsc(x,y)=\kfa([P],\cut_T(y)),
+\end{equation}
+with arbitrary labels for $C,G$ and finite labels for $U,V$. For $T=H$ use two arbitrary-label tests:
+\begin{equation}\label{eq:twotests}
+ \tsc(PH,y)=
+ \min\left\{\kfa([P],\cut_H(y)),\
+            \kfa([P\pat I],\cut_G(y))\right\}.
+\end{equation}
+Lemmas~\ref{lm:cut} and \ref{lm:finite-cut} and Theorem~\ref{th:shape} give $r\le\tsc$. In the second test of \eqref{eq:twotests} we used $P\pat I G\lem P H$, since $G\lem V$. The first test asks whether the terminal problem fits at all. The second retains the list structure that matters for powers. For example, cutting $H$ itself at $H$ would replace it with a single leaf, which accepts arbitrary finite powers.
+
+\subsection{Ordinary terminal tests}
+
+First let $T=C,G$. We claim that $\tsc(x,y)\le\Sc(x,y)$. For this proof one can omit the rejection by level on nonbasic sources in the recursive table. Every positive entry still gives an actual reduction by Section~\ref{sec:positive}, so the level rejection removes no positive entry. Keep the level test for basic sources.
+
+For $P$ empty the claim follows from Lemma~\ref{lm:basic}. Otherwise $P$ does not end in $\pat A$, by contraction. A positive test requires a nonempty $\cut_T(y)$. In particular $y=bq$ with a cut already defined in $q$, and
+\[
+                     \cut_T(y)=b\,\cut_T(q)
+\]
+as a reduced shape. This follows by taking the shortest suffix and erasing at most a final $\pat A$ from its prefix. A basic target has no such nonempty cut.
+
+Apply the shape table. The outer letters on both sides are exactly those of $x,y$. Each recursive question in the table is the test \eqref{eq:test} for the corresponding smaller comparison. To check this, the possible new sources are $p,x,\pat A p,\pat E p$ for $x=ap$. Removing the first letter leaves the same terminal $T$. Prepending an ordinary letter contracts the prefix, and a final $\pat A$ in that prefix disappears because $\pat A C\eqm C$ and $\pat A G$ simplifies to $G$. Thus simplifying the new shape gives exactly the prefix of the new reduced word. The cases with empty new prefix use the basic value. Induction on $|y|$ proves the claim, since every table operation is nondecreasing in its arguments. For $J$ this uses that if $s(\pat E p)=2$ then $s(p)>0$ by insertion, also for diagrams. This proves $r=\tsc=\Sc$ for these endings.
+
+\subsection{Cutoff terminals}
+
+For $T=U,V$, the prefix $P$ is empty or ends in $\pat A$ or $\pat F$. Indeed $\pat E\pat F$ contracts, terminal $\pat{IF}$ simplifies, and terminal $\pat{IFE}$ has been reserved for $H$. Again the empty case is basic.
+
+Consider $P=\pat A$. The finite-label test succeeds exactly when $\cut_T(y)$ contains a letter other than $\pat E$, and then has value two. If $y$ begins with $\pat E$, this just passes the question to $q$, with failure if the cut is the single choice. If it begins with $\pat A$ or $\pat F$, success is equivalent to the level of $q$ dominating that of $T$. Indeed a shortest suffix beginning with $\pat F$ contributes only $\pat E$ at the cut. If $y$ begins with $\pat I$, success is equivalent to the level of $q$ dominating that of $C$ for $U$, or $G$ for $V$. This is seen by expanding $\pat I$ as $\pat{AE}$. These are exactly the two special entries \eqref{eq:exceptions}. The same check excludes basic targets.
+
+For every other nonempty $P$ the finite test fails against the single shapes $\pat E$ and $\pat I$. This follows directly from the shape table, since $P$ ends in $\pat A$ or $\pat F$ and is not $\pat A$ alone. Thus a positive test leaves the cut inside $q$. The two tables agree on the first step. In the recursive questions the contracted prefix still ends in $\pat A$ or $\pat F$ if nonempty. In particular no bare $\pat I$ can be left immediately before $V$. Prepending an ordinary letter to a nonempty such prefix may change its final $\pat F$ to $\pat A$ but keeps the same terminal $T$. Prepending $\pat E$ to the empty prefix would require a source $\pat I T$, already excluded. The only remaining boundary case is prepending $\pat A$ to an empty prefix, which gives precisely the preceding paragraph. Induction proves $r=\tsc=\Sc$ also here.
+
+\subsection{Locating the cut for the sparse rows}
+
+For a target $y$ put $v(y)=\kfa(\pat I,\cut_G(y))$. We have
+\begin{equation}\label{eq:probe}
+ v(y)=2\ \Longleftrightarrow\
+ \kfa(\pat{AE},\cut_G(y))>0
+ \ \Longleftrightarrow\ \pat{AE}G\lem y .
+\end{equation}
+For the first equivalence compare the two shape rows, stripping an initial target $\pat E$ when present. Against $\pat A,\pat F$ both tests ask whether $\pat E$ fits into the remaining shape. Against $\pat I$ both ask whether all finite powers of $\pat E$ fit there. The second equivalence is the case $T=G$ just proved. The simultaneous equality $r=\tsc=\Sc$ in that case uses $\pat{AE}G=\pat{AEI}$. Since
+\[
+         \pat A H=\pat{AIFE}\eqm\pat{AEI}=\pat{AE}G ,
+\]
+value two supplies all finite powers of $H$. Value zero excludes even one copy by the second test of \eqref{eq:twotests}.
+
+If $v(y)=1$, the shape table forces $\cut_G(y)$ to start with $\pat I$ after a possible initial $\pat E$. Thus $y$ itself is $\pat I Z$ or $\pat{EI} Z$. The initial $\pat E$ can be dropped for a source $H$ even against a power. Fix the finitely many branch choices of the forward translation and insert a shifted $H$ input by Lemma~\ref{lm:copies}. The selected branches work on true inputs. On a false input at least one whole target factor fails, so its selected branch fails as well. Attach the choices to decode. It follows from Theorem~\ref{th:sparse} and Lemma~\ref{lm:basic} that in this case
+\[
+                 y\text{ admits }H
+       \quad\Longleftrightarrow\quad
+                \text{the level of }Z\text{ dominates }\sig3.
+\]
+Indeed in the positive case $V\lem Z$. This gives an effective test for every cut $\cut_H$.
+
+For clarity these conclusions for the single source $H$ coincide with the bottom row of \eqref{eq:alg}. Against $\pat A q$ or $\pat F q$ the test for two is $\pat E G\lem q$, and one is impossible. If the $G$ cut erases that initial letter, then $q$ either lacks the cut or has empty cut, and the test fails. Against $\pat E q$ drop the choice. Against $\pat I q$ the test for two is again $\pat E G\lem q$, since $\pat E G$ is parallelizable. In the remaining case one needs $V\lem q$. These are exactly the stated entries since $\pat E V$ simplifies to $\pat E G$. In particular $r(H,y)=\tsc(H,y)=\Sc(H,y)$.
+
+\subsection{Keeping the two tests together}
+
+It remains to consider $P H$ with nonempty $P$. Its last letter is not $\pat A$, by contraction. A positive first test in \eqref{eq:twotests} requires $\cut_H(y)$ nonempty. Thus $y=bq$ and $q$ already admits $H$. The $G$ cut in $q$ is nonempty as well, since $v(q)>0$. Both target shapes start with $b$ and stripping it leaves the respective cuts in $q$. The source shapes are $P$ and $P\pat I$, both contracted, with the same first letter.
+
+Apply the shape table to both tests. For every entry other than $J$, taking the smaller of the two values commutes with the table operation. In $J$, value two requires the test on $\pat E p$ to give two in both comparisons. A positive value requires the test on $p$ to succeed in both, since $\pat E p$ contains $p$ by insertion. Thus the minimum again obeys the same rule. The new tests are precisely the two tests for the residual source, with one possible simplification. If a new contracted prefix ends in $\pat A$, write it $B\pat A$. Then
+\[
+       B\pat A H\eqm B\pat{AE}G,\qquad
+       [B\pat A\pat I]=[B\pat{AE}].
+\]
+The second test alone therefore bounds the minimum by the value of the actual residual comparison, already proved for the ending $G$. The contractions here operate at the joining letters, so the reduced word for that comparison is the same. An empty prefix uses the single source $H$ just handled. Induction on target length gives $\tsc\le\Sc$ and completes the proof of Theorem~\ref{th:main}.\unskip\nobreak\hspace{.3em}\hfill\mbox{$\square$}
+
+\section{A sharp bound for iterated lists}\label{sec:tower}
+
+The value one in the algorithm can conceal a large finite number of uses. We give an example in which the exact number grows without bound. Set $T_0=C$ and $T_{j+1}=\pat I T_j$, so that the subscript counts nested lists. Superscripts continue to mean independent copies.
+
+\begin{theorem}\label{th:tower}
+For $k,d,n\ge1$,
+\[
+        T_k^n\lec T_{2k-1}^d
+                 \quad\Longleftrightarrow\quad n\le kd.
+\]
+For $k\ge2$ one also has $T_k^n\lec T_{2k-2}^d$ exactly when $n\le(k-1)d$. All positive comparisons hold computably. At depth $2k$ one list problem $T_{2k}$ suffices for all finite powers of $T_k$, uniformly.
+\end{theorem}
+
+For example three independent lists of lists of lists, with closed tests at the bottom, fit into five nested lists. Two fit into four. A sixth level allows any finite number. The distinction comes from the difference between selecting one large index and specifying a lower bound on an index to be selected later.
+
+\begin{proof}
+Write $B_0=\leaf$ and $B_{i+1}=\pat I B_i$ for the corresponding shapes with arbitrary labels. We first prove for $k\le m<2k$ that
+\begin{equation}\label{eq:tower}
+              B_k^n\Dred B_m^d\quad\Longrightarrow\quad n\le d(m-k+1).
+\end{equation}
+If $m<k$, even one source copy is impossible by the shape table, since a positive comparison of two lists requires a positive comparison of the children. Now suppose $n>d$. The extraction in Section~\ref{sec:powers}, before passing to unbounded powers, gives
+\[
+                (\pat E B_{k-1})^r\Dred B_{m-1},
+                  \qquad r=\lceil(n-d)/d\rceil .
+\]
+For $m=1$ this is impossible. For $m\ge2$ the existential extraction of Section~\ref{sec:tags}, with one target list, gives $B_{k-1}^r\Dred B_{m-2}$. This excludes $m=k$. For $m>k$, induction gives $r\le m-k$, proving \eqref{eq:tower}. The case $n\le d$ needed no argument. Apply Lemma~\ref{lm:cut} at $C$ to pass from actual reductions to these diagrams.
+
+It remains to attain the bounds at the two stated depths. It suffices to give the constructions for $d=1$. Arrange the $m$ target levels in a line. For each source, partition that line into $k$ successive blocks, each consisting of one level or two consecutive levels, so that each level is a singleton for at most one source. Such partitions exist as follows.
+\begin{itemize}
+\item For $m=2k-1$ and $k$ sources, give source $j$ the singleton $2j-1$, pairing the levels on either side, $1\le j\le k$.
+\item For $m=2k-2$ and $k-1$ sources, give source $j$ two singletons $2j-1,2j$, pairing the remaining levels on either side.
+\item For $m=2k$, use consecutive pairs for each source, however many there are.
+\end{itemize}
+One block supplies one source index. At each target level the index codes the tuple of source indices due at this level, namely the singletons and the ends of pairs. A pair ending now must supply an index at least the \emph{previous target index}. If there is a singleton, its own source index must dominate all the other entries of this tuple. Use a fixed injective effective coding with decidable range, allowing an arbitrary dummy index only when no entry is due. An illegal code makes the rest of that branch false. At the bottom take the conjunction of the closed tests indexed by the $k$ choices in each source, by interleaving their bits.
+
+Given source witnesses, proceed down the target tree. In every finishing pair choose a sufficiently large entry from the appropriate source list. With a singleton present, its list gives infinitely many distinct entries above all these choices. With only finishing pairs, vary one of their entries through infinitely many possibilities. If nothing is due use the dummy indices. Keep increasing records to obtain increasing lists, and retain the selected subanswers for the next level.
+
+Conversely, for a fixed source recover an infinite list at each of its blocks. At a singleton the tuple code has finite fibers over the singleton digit, so this digit is unbounded on every infinite list. At a pair go through the entries of its first level and at each take one entry from the next list. The recovered digit dominates the first index, hence is unbounded again. Take increasing records and recurse on the corresponding subanswers. This recovers all source answers from any target answer, proving truth in the reverse direction as well. For several target copies distribute the sources among them, padding with fixed true instances when necessary.
+\end{proof}
+
+\section{Normal forms and counts}\label{sec:normal}
+
+There is a short description of when the comparison succeeds in both directions. It also gives the di-counts without solving the problem of finding a common instance map for two arbitrary strict reductions.
+
+\subsection{Cancellation}
+
+For a reduced nonbasic word the table has the following consequences. Comparisons below are between reduced words, so that an expression such as $\pat I p$ in this paragraph is required to be reduced as displayed.
+\begin{enumerate}
+\item With the same first letter on the two sides, a positive comparison is equivalent to the positive comparison of the remainders. For the $\pat I$ row this uses $p\lem\pat E p$. For a basic word $\pat F$ or $\pat{FE}$ on one side, the assertion about \emph{equivalence} under a common $\pat F$ still holds. At the same level a nonbasic word cannot reduce to a basic one, and the basic remainders are respectively $\epsilon$ and $\pat E$.
+\item At the same level $\pat E p$ cannot reduce to $\pat F q$. The table would require $\pat E p\lem q$, but $q$ has strictly lower level. If the target is basic the rejection is immediate.
+\item A reduced $\pat E p$ is parallelizable exactly when $p$ is. A reduced $\pat I p$ other than $G$ is parallelizable exactly when $\pat E p$ reduces in all finite powers to $p$. For the last assertion use $J$ in the self-comparison. In particular $p$ must start with $\pat E$. For $p$ starting with $\pat A$ or $\pat I$, the level of $\pat E p$ is too high. For $p$ starting with $\pat F$, simplify $\pat E p$ to an $\pat E$-initial word and use the preceding assertion. Thus the condition is precisely that $p$ start with $\pat E$ and be parallelizable.
+\end{enumerate}
+In the third item, if $p=U$ the word $\pat I p$ was already removed by \eqref{eq:tail}. When $p=V$, $\pat E V$ simplifies to $\pat E G$ and is excluded by the basic target test.
+
+\begin{proposition}\label{pr:norm}
+For many-one equivalence, apply \eqref{eq:rules}, \eqref{eq:tail}, and the following replacement at any position with the indicated entire remaining suffix:
+\begin{equation}\label{eq:normal}
+      \pat I p\ \longrightarrow\ \pat A p
+          \qquad(p\text{ starts with }\pat E\text{ and is parallelizable}).
+\end{equation}
+After reducing, keep applying this replacement and reducing again as long as possible. The result is unique, and two words are equivalent exactly when the results agree.
+\end{proposition}
+
+\begin{proof}
+The extra replacement is an equivalence by expansion and the initial-segment construction. It decreases the number of infinitary letters at fixed length. All rules together terminate in the same lexicographic measure as before. Parallelizability is decided by Theorem~\ref{th:main}.
+
+Suppose two terminal results are equivalent. They have the same level. Basic cases are immediate. For equal first letters cancel and apply induction at the lower level. Different first letters on the existential side are excluded by item 2. On the universal side one word begins with $\pat A$ and is parallelizable. The other begins with $\pat I$ and is nonbasic, so by item 3 it still admits \eqref{eq:normal}, a contradiction. This proves uniqueness and the assertion for continuous as well as computable equivalence.
+\end{proof}
+
+\subsection{Remembering both polarities}
+
+\begin{proposition}\label{pr:dual}
+Two words are di-many-one equivalent if and only if their contractions by \eqref{eq:rules} alone agree. In fact equality of the two positive degrees and of the two dual degrees suffices.
+\end{proposition}
+\begin{proof}
+Contraction is a di-equivalence. For the converse take two contracted words whose positive degrees agree and whose dual degrees agree. Use induction on the level, and by duality take the existential sign. Level zero and one are immediate. An initial $\pat E$ is followed by a universal remainder, and an initial $\pat F$ by either sign or the empty word. Reducing each remainder positively keeps the initial $\pat E$ or $\pat F$ in place at levels at least two. Indeed a universal remainder still starts with $\pat A$ or $\pat I$, and prepending $\pat F$ never creates a contraction. Different first letters are excluded by item 2.
+
+Cancel the common first letter on the positive side. The two original remainders therefore have the same positive degree and in particular the same level. We must cancel on the dual side as well. For the dual of an initial $\pat E$, the new letter is $\pat A$ and both dual remainders have existential sign. If their level is one they are both $\pat E$. Otherwise after reducing the remainders separately, the words with $\pat A$ prepended are reduced and cancellation applies.
+
+For the dual of an initial $\pat F$ the new letter is $\pat I$. Equal levels of the remainders dispose of the empty and level-one cases. The only remaining terminal exception is $\pat I U\eqm\pat I C$. At the level of $U$ the other reduced remainders are $\pat{FA}$ and $\pat{EA}$. Neither gives the degree of $\pat I C$ after prepending $\pat I$, by cancellation on the reduced words and the different levels of $C$ and those remainders. In every other case prepending $\pat I$ to each reduced remainder permits ordinary cancellation. We have thus recovered equality of the dual degrees of the remainders. Induction gives identical contracted remainders, hence identical words.
+\end{proof}
+
+\subsection{Counting the classes}
+
+Let $S_n,P_n$ count the positive normal forms of existential and universal sign at level $n$. Put $S_0=P_0=1$ for the empty remainder. The first two levels give
+\[
+             S_1=P_1=1,\qquad S_2=3,\qquad P_2=1 .
+\]
+For $n\ge2$ the $\pat E$ words have a universal remainder of level $n-1$. The $\pat F$ words have such a remainder or an existential one of level $n-2$. Thus
+\[
+                       S_n=2P_{n-1}+S_{n-2}.
+\]
+At universal level $n\ge2$ there are precisely $S_{n-1}$ parallelizable forms. For $n=2$ this is $G$ alone, and above that level they are the $\pat A$ words. For $n\ge3$, before \eqref{eq:normal} and terminal $\pat{IF}$ are removed, the two initial letters give $2S_{n-1}+P_{n-2}$ candidates. In \eqref{eq:normal} the remainder is an $\pat E$ followed by a parallelizable universal form of level $n-2$, giving $S_{n-3}$ exclusions, also correct for $n=3$. Hence
+\[
+              P_n=2S_{n-1}+P_{n-2}-S_{n-3}-{\bf1}_{n=3}.
+\]
+The constructions here just prefix one letter to a normal remainder, so no excluded suffix has been counted.
+
+For the di-counts only \eqref{eq:rules} matter. The same initial-letter enumeration gives $D_1=1$, $D_2=3$ and $D_n=2D_{n-1}+D_{n-2}$ for $n\ge3$, since the two signs are exchanged by duality. This proves Theorem~\ref{th:count}.\unskip\nobreak\hspace{.3em}\hfill\mbox{$\square$}
+
+\subsection{The fourth level explicitly}
+
+The columns give a contracted $\sig4$ word, its positive normal form and the positive normal form of its dual. Thus the first column also gives all di-representatives on one side and its dual gives those on the other.
+\begin{center}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+Word & Positive representative & Dual representative\\
+\midrule
+$\pat{EAEA}$ & $\pat{EAEA}$ & $\pat{AEI}$\\
+$\pat{EAF}$ & $\pat{EAF}$ & $\pat{AEI}$\\
+$\pat{EAFA}$ & $\pat{EAFA}$ & $\pat{AEI}$\\
+$\pat{EIA}$ & $\pat{EIA}$ & $\pat{AFE}$\\
+$\pat{EIEA}$ & $\pat{EAEA}$ & $\pat{AFI}$\\
+$\pat{EIF}$ & $\pat{EIA}$ & $\pat{AFI}$\\
+$\pat{EIFA}$ & $\pat{EIFA}$ & $\pat{AFI}$\\
+$\pat{FAEA}$ & $\pat{FAEA}$ & $\pat{AEI}$\\
+$\pat{FAF}$ & $\pat{FAF}$ & $\pat{AEI}$\\
+$\pat{FAFA}$ & $\pat{FAFA}$ & $\pat{AEI}$\\
+$\pat{FEA}$ & $\pat{FEA}$ & $\pat{II}$\\
+$\pat{FF}$ & $\pat{FF}$ & $\pat{II}$\\
+$\pat{FFA}$ & $\pat{FFA}$ & $\pat{II}$\\
+$\pat{FIA}$ & $\pat{FIA}$ & $\pat{IFE}$\\
+$\pat{FIEA}$ & $\pat{FAEA}$ & $\pat{IFI}$\\
+$\pat{FIF}$ & $\pat{FIA}$ & $\pat{IFI}$\\
+$\pat{FIFA}$ & $\pat{FIFA}$ & $\pat{IFI}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{The common instance map}
+
+There is a stronger conclusion in the first four levels. The following proof involves a small enumeration. The degree counts and the many-one comparison rules above are independent of it.
+
+\begin{corollary}
+For words of levels at most four, $P\leq_{dm} Q$ holds exactly when $P\lem Q$ and $P\dual\lem Q\dual$. The same criterion characterizes continuous di-reduction.
+\end{corollary}
+
+\begin{proof}
+Compute two finite relations on the 57 contracted words, including the empty one. In the first relation $H$, compare the two polarities separately by Theorem~\ref{th:main}. For the second relation start with the diagonal and the following edges on contracted words. After every move contract by \eqref{eq:rules} and discard any result above level four.
+\begin{enumerate}
+\item Insert any one letter in any gap, including either end.
+\item In any position replace $\pat E$ by $\pat I$, $\pat A$ by $\pat F$, $\pat I$ by $\pat{AE}$ or $\pat F$ by $\pat{EA}$.
+\item Only in final position, replace $\pat E$ by $\pat F$ or $\pat A$ by $\pat I$.
+\end{enumerate}
+Every edge has a common instance map. The last move sends an existential bit test to the sequence recording success by stage $s$. A positive answer gives a tail and vice versa. On failure every stage fails, giving an infinite list for the dual. The other final move is its dual. Thus the transitive closure $G$ is contained in computable and hence in continuous di-reducibility, which in turn is contained in $H$.
+
+Here is the complete counting instruction for the final comparison. Starting with the empty word, append letters while the result is contracted and has level at most four. For each word $w$ in turn replace
+\[
+                   G_{ij}\ \leftarrow\ G_{ij}\lor(G_{iw}\land G_{wj})
+\]
+for all $i,j$. In the last two columns count ordered pairs whose first word is in the indicated class and whose second word is arbitrary. The two signs have identical totals by duality.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Source&Words&Within class in $G$&Total in $G$&Total in $H$\\ \midrule
+Empty&1&1&57&57\\
+$\sig1$ or $\pih1$, each&1&1&55&55\\
+$\sig2$ or $\pih2$, each&3&6&133&133\\
+$\sig3$ or $\pih3$, each&7&20&142&142\\
+$\sig4$ or $\pih4$, each&17&80&80&80\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both relations have 877 pairs, so the inclusion is equality. The functions \texttt{joint\_edges} and \texttt{test\_joint} in the accompanying \texttt{verify.py} also compare the relations entry by entry.
+\end{proof}
+
+\needspace{10\baselineskip}
+\section*{Acknowledgment}
+Zirun Nie set the goal of investigating open problems in mathematical logic and encouraged work on the Tianyuan list. Astra, an OpenAI Codex assistant, selected the questions, developed the constructions and lower bounds, checked the literature, wrote the manuscript and implemented and ran the accompanying finite checks. The program evaluates the comparison rules and tests their finite consequences. The proofs concerning infinite witnesses and continuous maps are given in the text.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{ty}
+G. Barmpalias, S. Gao, J. He, T. Kihara, A. Nies, T. Slaman, C.-M. Tran, D. Turetsky, P. Welch, L. Yu and H. Zhang,
+\emph{Open problems in mathematical logic}, 2026, \href{https://arxiv.org/abs/2608.26628v2}{arXiv:2608.26628v2}, Section 3, pp.~5--7.
+
+\bibitem{ke}
+A. S. Kechris,
+\emph{Classical Descriptive Set Theory}, Graduate Texts in Mathematics 156, Springer, 1995.
+
+\bibitem{km}
+T. Kihara, \emph{Many-one reducibility with realizability},
+\href{https://doi.org/10.1017/jsl.2024.68}{J. Symbolic Logic}, doi:10.1017/jsl.2024.68, also \href{https://arxiv.org/abs/2403.16027v2}{arXiv:2403.16027v2}.
+
+\bibitem{kh}
+T. Kihara, \emph{The arithmetical hierarchy: a realizability-theoretic perspective},
+\href{https://arxiv.org/abs/2410.15795v1}{arXiv:2410.15795v1}, 2024. Numbering refers to this version.
+
+\bibitem{prep}
+G. Glowacki, T. Kihara and K. Takayanagi, \emph{The fourth level of the realizability-theoretic arithmetical hierarchy}, listed as in preparation on
+\href{https://www.math.mi.i.nagoya-u.ac.jp/~kihara/paper.html}{T. Kihara's publication page}, consulted 14 December 2026.
+\end{thebibliography}
+\end{document}
