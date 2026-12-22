@@ -4,7 +4,9 @@ Zirun Nie · Qiuzhen College, Tsinghua University · 14 December 2026 · Version
 
 [Paper (PDF)](paper.pdf) · [Paper page](https://ghoulrabbit.github.io/quantifier-pattern-decision/) · [TeX source](paper.tex)
 
-## Is there an algorithm to decide many-one reducibility of two quantifier patterns with realizability? How many classes are there at each level?
+## Decision and counting problems for realizable many-one reductions
+
+Is there an algorithm to decide many-one reducibility of two quantifier patterns with realizability? How many classes are there at each level?
 
 The manuscript gives a polynomial-time algorithm for arbitrary strings of ordinary and infinitary number quantifiers. A fixed finite power of the target and continuous witness translations give the same positive order as one copy and computable translations. A third value in the comparison describes uniform reductions of all finite powers of the source.
 
@@ -14,7 +16,9 @@ For nested infinite lists with closed tests, exactly k independent problems of d
 
 Run python -I verify.py IFE II to compare two words. E, A, F and I mean existential, universal, cofinitely many and infinitely many. The output also gives the positive representatives and the reverse comparison.
 
-## 天元会议第 3.1、3.2 题问，能否判定任意两串量词的实现性多一归约关系？各层有多少个等价类？
+## 量词模式的实现性多一归约与等价类计数
+
+天元会议第 3.1、3.2 题问，能否判定任意两串量词的实现性多一归约关系？各层有多少个等价类？
 
 文稿给出任意有限层的多项式时间判定算法、两种等价关系的标准形和各层计数递推式。第四层正面归约的两侧各有十三类和六类，正反两面要求同一个实例变换时各有十七类。以闭条件结尾时，五层嵌套名单能携带恰好三份相互独立的三层名单问题，第六层足以携带任意有限多份。
 
@@ -30,7 +34,7 @@ Two implementations compare all 278,784 ordered pairs of reduced words through l
 
 Run `python verify.py` with Python 3.10 or later with its standard library. [Verification code](verify.py) · [Recorded output](verification.txt). To build the paper, run XeLaTeX twice on `paper.tex` with Times New Roman and TeX Gyre Termes Math installed.
 
-Zirun Nie set the goal of pursuing open problems in mathematical logic. Astra, an OpenAI Codex assistant, selected the specific problem, developed the proofs, checked the literature, wrote the manuscript and implemented and ran the finite verification.
+I set the goal of pursuing open problems in mathematical logic. Astra, an AI assistant from OpenAI, selected the specific problem, developed the proofs, checked the literature, wrote the manuscript and implemented and ran the finite verification.
 
 PDF SHA-256 `2543c8709e90087503d25a3e5b4bf63790d1b5c33dca93357b8a4371ec217569`.
 
