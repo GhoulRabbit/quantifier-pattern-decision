@@ -32,7 +32,7 @@ Run `python verify.py` with Python 3.10 or later with its standard library. [Ver
 
 Zirun Nie set the goal of pursuing open problems in mathematical logic. Astra, an OpenAI Codex assistant, selected the specific problem, developed the proofs, checked the literature, wrote the manuscript and implemented and ran the finite verification.
 
-PDF SHA-256 `f5092aa42d5418c5c19548d08cc6fa4d9fbc9c5d201aed89b9ec6b6e5092338a`.
+PDF SHA-256 `2543c8709e90087503d25a3e5b4bf63790d1b5c33dca93357b8a4371ec217569`.
 
 ## Citation
 

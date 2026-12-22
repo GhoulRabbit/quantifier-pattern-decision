@@ -63,7 +63,7 @@
 \noindent\textbf{Abstract.}
 We give a polynomial-time algorithm for comparing quantifier patterns under many-one reducibility with realizability. It applies to arbitrary finite strings of ordinary and infinitary number quantifiers. The order is unchanged if continuous maps replace computable ones, or if a fixed finite power replaces the target. The algorithm also decides whether one use of the target suffices for arbitrarily many independent source instances. To prove necessity we label the leaves of an answer by the source data that every way of reaching that leaf must use. Mixing subanswers on distinct branches then recovers a reduction one quantifier lower. A separate category argument handles the case of infinitely many rows with a cofinite tail of open tests. We obtain normal forms for both many-one and di-many-one equivalence. At the fourth level the positive counts are thirteen and six, and the di-count is seventeen on each side.
 
-\section{Information carried by a witness}
+\section{Witnesses for reductions of quantifier patterns}
 
 Suppose that infinitely many rows of a table are good. What can be recovered from an arbitrary infinite list of good rows? If the task is to answer a sequence of questions, a useful trick is to let row $n$ answer the first $n+1$ questions. Then even a very sparse list answers every question. This trick requires that one row can hold arbitrarily many answers. When a row is itself an infinite list one might try to put several lists side by side. The recipient may see entries from just one of them.\par
 For a concrete instance, nest the instruction to supply an infinite list three times, with a closed test at the bottom. How many independent instances of this problem can be encoded in five nested lists with the same bottom test? The answer is exactly three. With six levels of lists there is no finite bound.
@@ -160,7 +160,7 @@ We abbreviate five terminal problems by
 \]
 The basic words are $\epsilon,\pat E,C,G,U,V$. The order on levels is inclusion of the corresponding Borel classes, with the clopen level at the bottom. Thus a level dominates another if it has greater length or the same expanded alternating word.
 
-\subsection{One step}
+\subsection{A single step of the comparison algorithm}
 
 Reduce the two words $x,y$. If the level of $y$ does not dominate that of $x$, return zero. Otherwise return two for a basic $x$, and zero for a basic $y$ with $x$ nonbasic. For the remaining cases write $x=ap,\ y=bq$ with $a,b$ single letters, and put
 \[
@@ -203,7 +203,7 @@ Ordinary quantification now gives the usual induction on words, including repeat
 
 In particular a continuous reduction to $Q^d$ requires that the level of $Q$ dominate that of the source. The target class is closed under finite intersections.
 
-\section{Encoding several answers in one}\label{sec:positive}
+\section{Joint encoding of several answers}\label{sec:positive}
 
 \subsection{The general constructions}
 
@@ -333,7 +333,7 @@ For an empty prescription use the identity. Otherwise close the prescription und
 
 When we extract finitely many pieces of shape $Y$ with finite prescriptions, we may therefore regard them as a finite power of $Y$. We may also extract no pieces. In this case the decoded support would have to be empty, which is impossible.
 
-\section{What survives a change of answer}\label{sec:extract}
+\section{Invariance under changes of answer}\label{sec:extract}
 
 We now prove all entries of Theorem~\ref{th:shape} other than those involving an infinite list in the target and a source beginning with $\pat A,\pat E$ or $\pat I$. The target may be repeated a fixed $d$ times. In all cases where the table returns two as soon as it returns a positive value, it suffices to extract a comparison for a single source copy.
 
@@ -445,7 +445,7 @@ We can now use the cutoff argument of Section~\ref{sec:extract} inside the slots
 
 If $Y$ starts with $\pat F$ after initial products, \eqref{eq:gapextract} gives $X\Dred Z^r$ for its child shape $Z$. If it starts there with $\pat E$ or $\pat I$, \eqref{eq:tailextract} gives $\pat A X\Dred Z^r$. With only bare leaves there is a contradiction as before. In each possible case $\pat F X\Dred Y$ follows by induction and insertion. Since $\pat F X$ takes arbitrary finite conjunctions, this gives $\kfa(\pat F X,Y)=2$. We have proved the first row of the last column.
 
-\section{When the source itself chooses a list}\label{sec:powers}
+\section{List selection by the source}\label{sec:powers}
 
 We prove the remaining corner $J(p)$ of the table for shapes. The decoder now chooses which source rows to answer. The block singled out in the preceding section could be missed entirely. We first force distinct tags on \emph{every} sufficiently high row. For powers of a list we need a second argument, since an index can be tied to the very row it names.
 
@@ -508,7 +508,7 @@ By Lemma~\ref{lm:slots}, for $n>d$ we obtain
 \]
 after forgetting any extra coordinates. Induction now gives $\kfa([\pat E p],Y)=2$. Together with the single-list argument and the positive constructions this finishes Theorem~\ref{th:shape}.\unskip\nobreak\hspace{.3em}\hfill\mbox{$\square$}
 
-\section{Why the sparse rows need an extra quantifier}\label{sec:sparse}
+\section{The additional quantifier for sparse rows}\label{sec:sparse}
 
 The distinction between $\pat{AFE}$ and $\pat{IFE}$ survives every fixed finite number of lists. We give the proof in some detail. It is the separation at the bottom of one of the two tests in the decision procedure.
 
@@ -735,7 +735,7 @@ Indeed in the positive case $V\lem Z$. This gives an effective test for every cu
 
 For clarity these conclusions for the single source $H$ coincide with the bottom row of \eqref{eq:alg}. Against $\pat A q$ or $\pat F q$ the test for two is $\pat E G\lem q$, and one is impossible. If the $G$ cut erases that initial letter, then $q$ either lacks the cut or has empty cut, and the test fails. Against $\pat E q$ drop the choice. Against $\pat I q$ the test for two is again $\pat E G\lem q$, since $\pat E G$ is parallelizable. In the remaining case one needs $V\lem q$. These are exactly the stated entries since $\pat E V$ simplifies to $\pat E G$. In particular $r(H,y)=\tsc(H,y)=\Sc(H,y)$.
 
-\subsection{Keeping the two tests together}
+\subsection{Simultaneous application of the two tests}
 
 It remains to consider $P H$ with nonempty $P$. Its last letter is not $\pat A$, by contraction. A positive first test in \eqref{eq:twotests} requires $\cut_H(y)$ nonempty. Thus $y=bq$ and $q$ already admits $H$. The $G$ cut in $q$ is nonempty as well, since $v(q)>0$. Both target shapes start with $b$ and stripping it leaves the respective cuts in $q$. The source shapes are $P$ and $P\pat I$, both contracted, with the same first letter.
 
@@ -815,7 +815,7 @@ The extra replacement is an equivalence by expansion and the initial-segment con
 Suppose two terminal results are equivalent. They have the same level. Basic cases are immediate. For equal first letters cancel and apply induction at the lower level. Different first letters on the existential side are excluded by item 2. On the universal side one word begins with $\pat A$ and is parallelizable. The other begins with $\pat I$ and is nonbasic, so by item 3 it still admits \eqref{eq:normal}, a contradiction. This proves uniqueness and the assertion for continuous as well as computable equivalence.
 \end{proof}
 
-\subsection{Remembering both polarities}
+\subsection{Preservation of both polarities}
 
 \begin{proposition}\label{pr:dual}
 Two words are di-many-one equivalent if and only if their contractions by \eqref{eq:rules} alone agree. In fact equality of the two positive degrees and of the two dual degrees suffices.
@@ -914,7 +914,7 @@ Both relations have 877 pairs, so the inclusion is equality. The functions \text
 
 \needspace{10\baselineskip}
 \section*{Acknowledgment}
-Zirun Nie set the goal of investigating open problems in mathematical logic and encouraged work on the Tianyuan list. Astra, an OpenAI Codex assistant, selected the questions, developed the constructions and lower bounds, checked the literature, wrote the manuscript and implemented and ran the accompanying finite checks. The program evaluates the comparison rules and tests their finite consequences. The proofs concerning infinite witnesses and continuous maps are given in the text.
+I set the goal of investigating open problems in mathematical logic and encouraged work on the Tianyuan list. Astra, an AI assistant from OpenAI, selected the questions, developed the constructions and lower bounds, checked the literature, wrote the manuscript and implemented and ran the accompanying finite checks. The program evaluates the comparison rules and tests their finite consequences. The proofs concerning infinite witnesses and continuous maps are given in the text.
 
 \begin{thebibliography}{9}
 \raggedright
